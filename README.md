@@ -28,7 +28,7 @@ Talk to an NPC and it plays like a scene, with both of you in it and the zone be
 ### ImmersiveNames
 <img src="pictures/names.jpg" width="420" alt="A rider shown only as Human stranger with a question mark overhead">
 
-You don't know anyone's name until you've met them. When someone says "I'm Tobin" in chat, you've met, and their name shows from then on. Strangers are blank on purpose, so your nameplates aren't broken!
+You don't know anyone's name until you've met them. When someone says "I'm Tobin" in chat, you've met, and their name shows from then on. Strangers are blank on purpose.
 
 **[Download ImmersiveNames 1.5.5](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveNames-1.5.5.zip)** · Settings: `/names`, turn it off: `/names off`
 
@@ -44,7 +44,7 @@ A wide, gold-framed minimap that goes anywhere on the screen. Shows more land at
 
 <sub>Picture drawn from the addon's own art, not a screenshot.</sub>
 
-Your loot slides in at the bottom right, then gets out of the way. Scroll back through the last 100 lines, and it keeps working in dungeons.
+Your loot slides in at the bottom right. Scroll back through the last 100 lines. Works in dungeons too.
 
 **[Download ImmersiveLootFeed 1.2.2](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveLootFeed-1.2.2.zip)** · Settings: `/ilf`, move it: `/ilf move`
 
