@@ -1,17 +1,17 @@
 # Immersive Pack
 
-Five addons for WoW Forever that make Azeroth feel more like a place and less like a screen full of bars. Vibecoded by LUCRYN.
+Four addons for WoW Forever that make Azeroth feel more like a place and less like a screen full of bars. Vibecoded by LUCRYN.
 
-**All five: [download ImmersivePack-1.1.4.zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersivePack-1.1.4.zip)** or [pick the ones you want](#whats-in-it). See [what each one does, with pictures](https://claude.ai/artifact/PxAEr7u8YGN3sqPQYACFZP).
+**All four: [download ImmersivePack-1.2.0.zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersivePack-1.2.0.zip)** or [pick the ones you want](#whats-in-it). See [what each one does, with pictures](https://claude.ai/artifact/PxAEr7u8YGN3sqPQYACFZP).
 
 ![Talking to an Ironforge Guard in ImmersiveQuest](pictures/hero.jpg)
 
 ## Install
 1. Close the game.
 2. Unzip into your WoW Forever `Interface\AddOns` folder.
-3. Start the game. They're under **Immersive** in the AddOns list. Talent Guide is under OneForAll.
+3. Start the game. They're under **Immersive** in the AddOns list.
 
-Don't want one of them? Untick it. None of them need each other. Talent Guide also needs [OneForAll](https://www.curseforge.com/wow/addons/oneforall) by Smoergi.
+Don't want one of them? Untick it. None of them need each other.
 
 **Turn these off first,** they do the same job: other minimap addons, like ForeverMinimap or OpenMiniMap, and other quest or NPC talk windows, like StoryQuest. If you use Acquainted, type `/names switch` and the people you've met come along.
 
@@ -48,14 +48,6 @@ Your loot slides in at the bottom right, then gets out of the way. Scroll back t
 
 **[Download ImmersiveLootFeed 1.2.2](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveLootFeed-1.2.2.zip)** · Settings: `/ilf`, move it: `/ilf move`
 
-### Talent Guide
-<img src="pictures/talents.jpg" width="420" alt="The next talent glowing in OneForAll's Talent Trees tab">
-
-Glows the talent your next point goes in. Paste in a leveling guide's talent order, or follow a preset from OneForAll.
-
-**[Download Talent Guide 1.3.0](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/OneForAll_TalentGuide-1.3.0.zip)** · Needs [OneForAll](https://www.curseforge.com/wow/addons/oneforall) by Smoergi
-
-
 ## Something broke?
 Open an issue here with a screenshot. For the map, add what `/imap check` says. For names, `/names report`.
 
@@ -63,7 +55,6 @@ Open an issue here with a screenshot. For the map, add what `/imap check` says. 
 - **Immersive Map** is GPL-3.0. Built from ForeverMinimap by TomLabs (GPL-3.0), with OpenMiniMap's art by Edward and the OpenMap contributors (MIT).
 - **ImmersiveQuest** is GPL-3.0. Built from StoryQuest by nezroy (Apache 2.0), a fork of GW2 UI's quest window, with a pose list from cmangos classic-db (GPL-3.0). What we changed is in its `CHANGES.md`.
 - **ImmersiveLootFeed** uses LibEditMode by p3lim and LibStub.
-- **Talent Guide** is an add-on to OneForAll by Smoergi and uses none of its code.
 - **ImmersiveNames** has four fonts under the SIL Open Font License.
 
 Each license is in its addon's folder. Not made by or connected to Blizzard Entertainment. World of Warcraft and the game art in the pictures belong to them.
