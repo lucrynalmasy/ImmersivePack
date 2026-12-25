@@ -61,3 +61,58 @@ function PKG.Hidden(v)
     end
     return false
 end
+
+-- 1.6.5 (LUCRYN: when something errored the addon recovered, but nobody saw what went
+-- wrong). A real error is said in chat once, five different ones at most until a reload.
+-- Normal handoffs (combat, hidden text) aren't errors and never come through here.
+local MAX_REPORTS, MAX_TEXT = 5, 220
+local SEALED = "a sealed value was used"
+PKG.reported = { n = 0 }
+
+-- The error as text that is safe to print. A sealed error (or one that turns into sealed
+-- text) can't be read, so it gets a stand-in.
+local function errorText(err)
+    if PKG.Hidden(err) then
+        return SEALED
+    end
+    local text = tostring(err)
+    if type(text) ~= "string" or PKG.Hidden(text) then
+        return SEALED
+    end
+    text = text:gsub("[\r\n]+", " ")
+    if #text > MAX_TEXT then
+        text = text:sub(1, MAX_TEXT):gsub("[\192-\255][\128-\191]*$", "") -- no half letters
+    end
+    return (text:gsub("|", "||")) -- or chat reads it as a color or link code
+end
+
+function PKG.Report(where, err)
+    local ok, text = pcall(errorText, err)
+    if not ok then
+        text = SEALED
+    end
+    PKG.Debug("error in", where, "-", text)
+    local told, key = PKG.reported, where .. "|" .. text
+    if told[key] or told.n >= MAX_REPORTS then
+        return
+    end
+    told[key] = true
+    told.n = told.n + 1
+    print("|cffe8be5cImmersiveQuest:|r error in " .. where .. ": " .. text)
+end
+
+local function settle(where, ok, ...)
+    if ok then
+        return true, ...
+    end
+    PKG.Report(where, (...))
+    return false
+end
+
+-- pcall that reports. A function this client doesn't have is not an error: just false.
+function PKG.Try(where, f, ...)
+    if type(f) ~= "function" then
+        return false
+    end
+    return settle(where, pcall(f, ...))
+end

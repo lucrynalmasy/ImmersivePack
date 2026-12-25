@@ -5,7 +5,7 @@
 ## Group: Immersive
 ## X-Credits: Based on StoryQuest by nezroy (Apache 2.0), a fork of GW2 UI's quest window. Posed NPC list from cmangos classic-db (GPL-3.0)
 ## X-License: GPL-3.0 (parts from StoryQuest: Apache-2.0)
-## Version: 1.6.4
+## Version: 1.6.5
 ## OptionalDeps: _DebugLog, BugSack, Spoken
 ## DefaultState: Enabled
 ## IconTexture: Interface\AddOns\ImmersiveQuest\textures\logo.png

@@ -59,9 +59,10 @@ local function num(v)
     return tonumber(safe(v))
 end
 
--- Run a read; a client without that API, or one that errors, gives nothing.
+-- Run a read; a client without that API, or one that errors (said in chat once, 1.6.5),
+-- gives nothing.
 local function try(f)
-    local ok, res = pcall(f)
+    local ok, res = PKG.Try("reading the rewards", f)
     if ok then
         return res
     end
@@ -395,9 +396,9 @@ local function markBestSell(panel, list)
     local best, bestV, pending, differ = nil, nil, false, false
     for _, it in ipairs(list) do
         local v
-        local ok, link = pcall(GetQuestItemLink, it.kind, it.index)
+        local ok, link = PKG.Try("reading sell prices", GetQuestItemLink, it.kind, it.index)
         if ok and link and not PKG.Hidden(link) and GetItemInfo then
-            local ok2, price = pcall(function() return select(11, GetItemInfo(link)) end)
+            local ok2, price = PKG.Try("reading sell prices", function() return select(11, GetItemInfo(link)) end)
             if ok2 and type(price) == "number" and not PKG.Hidden(price) then
                 v = price * (it.count or 1)
             else

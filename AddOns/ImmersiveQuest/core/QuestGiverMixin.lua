@@ -368,7 +368,7 @@ end
 
 -- The NPC in front of you, or nil when the game won't say.
 function PKG.NpcID()
-    local ok, id = pcall(getCreatureID, PKG.NpcUnit())
+    local ok, id = PKG.Try("reading who the NPC is", getCreatureID, PKG.NpcUnit())
     return ok and type(id) == "number" and id ~= 0 and id or nil
 end
 

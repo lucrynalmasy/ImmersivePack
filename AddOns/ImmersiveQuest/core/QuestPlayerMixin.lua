@@ -9,7 +9,7 @@ local emotes = PKG.EMOTES
 -- poses (PlayerModel:SetDoBlend). Set on every load; quietly skipped if it isn't there.
 function PKG.BlendAnims(m)
     if m.SetDoBlend then
-        pcall(m.SetDoBlend, m, true)
+        PKG.Try("blending the animations", m.SetDoBlend, m, true)
     end
 end
 
@@ -143,7 +143,7 @@ function QuestPlayerMixin:Reassert()
     if not w or not self.is_loaded or not self.GetModelScale then
         return false
     end
-    local ok, cur = pcall(self.GetModelScale, self)
+    local ok, cur = PKG.Try("checking your character's size", self.GetModelScale, self)
     if not ok or type(cur) ~= "number" or PKG.Hidden(cur) then
         return false
     end
@@ -210,19 +210,19 @@ function PKG.ReadBook()
         if type(id) ~= "number" or not GetItemInfoInstant then
             return false
         end
-        local ok, _, _, _, loc = pcall(GetItemInfoInstant, id)
+        local ok, _, _, _, loc = PKG.Try("looking for a book to read", GetItemInfoInstant, id)
         return ok and loc == "INVTYPE_HOLDABLE"
     end
-    local ok, eq = pcall(GetInventoryItemID, "player", 17)
+    local ok, eq = PKG.Try("looking for a book to read", GetInventoryItemID, "player", 17)
     if ok and holdable(eq) then
         return eq
     end
     local C = C_Container
     if C and C.GetContainerNumSlots and C.GetContainerItemID then
         for bag = 0, 4 do
-            local okn, n = pcall(C.GetContainerNumSlots, bag)
+            local okn, n = PKG.Try("looking for a book to read", C.GetContainerNumSlots, bag)
             for slot = 1, (okn and n) or 0 do
-                local oki, id = pcall(C.GetContainerItemID, bag, slot)
+                local oki, id = PKG.Try("looking for a book to read", C.GetContainerItemID, bag, slot)
                 if oki and holdable(id) then
                     return id
                 end
@@ -241,15 +241,13 @@ function QuestPlayerMixin:HoldBook(book, tries)
     if self.book_on ~= book or not self.is_loaded then
         return -- stopped reading meanwhile
     end
-    pcall(function()
-        self:UndressSlot(INVSLOT_MAINHAND or 16)
-    end)
-    local ok, why = pcall(self.TryOn, self, "item:" .. book, "SECONDARYHANDSLOT")
-    pcall(self.SetSheathed, self, false, false) -- in the hand, not put away
+    PKG.Try("holding the book", self.UndressSlot, self, INVSLOT_MAINHAND or 16)
+    local ok, why = PKG.Try("holding the book", self.TryOn, self, "item:" .. book, "SECONDARYHANDSLOT")
+    PKG.Try("holding the book", self.SetSheathed, self, false, false) -- in the hand, not put away
     self.book_result = ok and (why or 0) or "error"
     if ok and why == DATA_PENDING and (tries or 0) < 6 then
         if C_Item and C_Item.RequestLoadItemDataByID then
-            pcall(C_Item.RequestLoadItemDataByID, book)
+            PKG.Try("holding the book", C_Item.RequestLoadItemDataByID, book)
         end
         C_Timer.After(0.3, function()
             self:HoldBook(book, (tries or 0) + 1)
@@ -342,7 +340,7 @@ function QuestPlayerMixin:SetAction(action)
     if action ~= "read" and self.book_on then
         -- put the weapon back
         self.book_on = nil
-        pcall(function()
+        PKG.Try("putting the book away", function()
             local main = GetInventoryItemLink("player", 16)
             local off = GetInventoryItemLink("player", 17)
             if off then
@@ -360,7 +358,7 @@ function QuestPlayerMixin:SetAction(action)
     if action ~= "read" and self.kit_on then
         -- drop the scroll when we stop reading (if the client lets us)
         if self.ClearSpellVisualKits then
-            pcall(self.ClearSpellVisualKits, self)
+            PKG.Try("the reading scroll", self.ClearSpellVisualKits, self)
         end
         self.kit_on = nil
     end
@@ -384,7 +382,7 @@ function QuestPlayerMixin:SetAction(action)
         end
         if kit then
             -- 1.4.11: StoryQuest's scroll, back (LUCRYN). Never with a frozen pose.
-            pcall(self.ApplySpellVisualKit, self, kit, false)
+            PKG.Try("the reading scroll", self.ApplySpellVisualKit, self, kit, false)
             self.kit_on = kit
         end
     elseif action == "kneel" then

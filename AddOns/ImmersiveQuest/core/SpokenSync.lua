@@ -88,7 +88,7 @@ local function buildMap(S, caption, pages)
         paragraphs[i] = { text = text, words = words }
     end
     if marks and type(marks.Align) == "function" then
-        local ok, map = pcall(marks.Align, caption.words, paragraphs)
+        local ok, map = PKG.Try("following Spoken's voice", marks.Align, caption.words, paragraphs)
         if ok then
             return map
         end
@@ -200,7 +200,7 @@ function Sync.Listen(qv, S)
         return
     end
     Sync.listening = true
-    pcall(S.RegisterCallback, S, "CLIP_STARTED", function()
+    PKG.Try("following Spoken's voice", S.RegisterCallback, S, "CLIP_STARTED", function()
         qv.spokenState = nil
     end)
 end
@@ -258,7 +258,7 @@ function PKG.SpokenDockHook()
         if type(orig) == "function" then
             D[name] = function(...)
                 local r1, r2 = orig(...)
-                pcall(PKG.SpokenDock)
+                PKG.Try("moving Spoken's buttons", PKG.SpokenDock)
                 return r1, r2
             end
         end

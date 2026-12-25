@@ -227,7 +227,7 @@ function ImmersiveQuest:applyFullScreen()
         self:applyPlace()
     end
     self.isFullScreen = full
-    pcall(PKG.SpokenDock)
+    PKG.Try("moving Spoken's buttons", PKG.SpokenDock)
     self:applyLockFrame()
 end
 
@@ -814,12 +814,8 @@ end
 -- last zone's picture, else the default one; never black (1.4.5: the default file was
 -- missing, so unknown places like the Hall of Thanes showed a black scene).
 local function getMapBackground(self)
-    local ok, bg = pcall(findMapBackground, self)
-    if not ok then
-        Debug("map - error:", bg)
-        bg = nil
-    end
-    if bg then
+    local ok, bg = PKG.Try("picking the background", findMapBackground, self)
+    if ok and bg then
         self.lastMapBG = bg
         return bg
     end
@@ -856,11 +852,11 @@ function ImmersiveQuest:showQuestFrame()
     self:Show()
 
     -- the models: if anything about the NPC is hidden and errors, the scene still
-    -- shows (background, text, player), just without the NPC
+    -- shows (background, text, player), just without the NPC, and chat says why (1.6.5)
     self.reading = false
     local ok, err = pcall(self.setupModels, self, unit, npc_name, is_self, is_dead, PC_kit)
     if not ok then
-        Debug("models - error:", err)
+        PKG.Report("showing the NPC (the window opened without them)", err)
         self.container.giverModel:ClearModel()
         self:startReading()
     end
@@ -1001,7 +997,7 @@ function ImmersiveQuest:forceClose(why, noApi)
     Debug("force close -", why)
     self:cancelClose()
     if not noApi then
-        pcall(function()
+        PKG.Try("ending the talk", function()
             if self.questState == "GOSSIP" and self.source == "GOSSIP" then
                 if C_GossipInfo and C_GossipInfo.CloseGossip then
                     C_GossipInfo.CloseGossip()
@@ -1022,7 +1018,7 @@ function ImmersiveQuest:guardTick(token)
     end
     local pm = self.container and self.container.playerModel
     if pm and pm.Reassert then
-        pcall(pm.Reassert, pm)
+        PKG.Try("checking your character's size", pm.Reassert, pm)
     end
     if PKG.Settings.Get("LockFrame") and self:placeDrifted() then
         self:applyPlace() -- something else changed our size or place: put it back
@@ -1094,15 +1090,15 @@ function ImmersiveQuest:OnShow()
         return
     end
     self.container.FadeIn:Play()
-    pcall(PKG.SpokenDockHook)
-    pcall(PKG.SpokenDock)
+    PKG.Try("moving Spoken's buttons", PKG.SpokenDockHook)
+    PKG.Try("moving Spoken's buttons", PKG.SpokenDock)
     self:applyPlace()
     self:refreshLock()
     self:chromeStart()
     -- 1.4.13: the whole window eases in instead of popping on (no fade out, so a forced
     -- close is never slowed)
     if PKG.Settings.Get("FadeIn") ~= false and UIFrameFadeIn then
-        pcall(UIFrameFadeIn, self, 0.25, 0, 1)
+        PKG.Try("fading the window in", UIFrameFadeIn, self, 0.25, 0, 1)
     end
 end
 
@@ -1285,14 +1281,14 @@ local function deferShow(self)
 end
 
 -- Something went wrong opening the window (1.4.5): close ours cleanly, give the keys
--- and Blizzard's frames back, and say so once.
+-- and Blizzard's frames back, and say so, with the error itself (1.6.5).
 function ImmersiveQuest:openFailed(err)
-    Debug("open failed:", err)
     if not InCombatLockdown() then
         self:SetPropagateKeyboardInput(true)
     end
     self:HandOff("error")
     print("|cffe8be5cImmersiveQuest:|r couldn't open this one, so it's in the normal quest window.")
+    PKG.Report("opening the window", err)
 end
 
 -- Give the NPC back to Blizzard's own frame: in combat, or when Forever hides
@@ -1596,9 +1592,9 @@ end
 -- Esc: leave the talk (the window has no close button in full screen).
 function ImmersiveQuest:closeTalk()
     if self.questState == "GOSSIP" and self.source then
-        pcall(Dialogue.Pick, self.source, { kind = "goodbye" })
+        PKG.Try("ending the talk", Dialogue.Pick, self.source, { kind = "goodbye" })
     else
-        pcall(CloseQuest)
+        PKG.Try("ending the talk", CloseQuest)
     end
     -- Esc always gets you out (1.4.12): the game's own close events normally hide the
     -- window, but if they don't, it closes itself a moment later anyway.
@@ -1783,14 +1779,14 @@ function ImmersiveQuest:menuBlocks(event)
     if not (gm and gm.IsShown and gm:IsShown()) then
         return false
     end
-    pcall(function()
+    PKG.Try("ending the talk", function()
         if C_GossipInfo and C_GossipInfo.CloseGossip then
             C_GossipInfo.CloseGossip()
         elseif CloseGossip then
             CloseGossip()
         end
     end)
-    pcall(CloseQuest)
+    PKG.Try("ending the talk", CloseQuest)
     self:HandOff("game menu open")
     return true
 end
@@ -2238,7 +2234,7 @@ function ImmersiveQuest:OnLoad()
     self:SetClampedToScreen(true)
     self:SetMovable(true)
     if hooksecurefunc then
-        pcall(hooksecurefunc, UIParent, "SetScale", function()
+        PKG.Try("watching the UI scale", hooksecurefunc, UIParent, "SetScale", function()
             C_Timer.After(0, function()
                 if self:IsShown() and not self.isFullScreen and not self.resizing then
                     self:applyPlace()

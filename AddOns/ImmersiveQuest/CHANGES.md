@@ -68,3 +68,4 @@ Nothing is copied from Storyline or GW2 UI. GW2 UI also follows Spoken; ours is 
 - 1.6.2: posed NPCs get up to talk and settle back down: `PoseTalk`, `PoseRest`, `poseMove`, `poseArrived` in QuestGiverMixin (SleepUp/SleepDown and the sit and kneel pairs, place slides along).
 - 1.6.3: classic zone map IDs and `MAP_NAME_BGS` (zone name fallback) in MapData; `data/PoseData.lua` (new, from cmangos classic-db, GPL-3.0, license text added); "wounded" pose that stays down.
 - 1.6.4: removed the bundled `TaintLess` folder and its .toc line (All Rights Reserved, not compatible with GPL-3.0).
+- 1.6.5: `PKG.Report` and `PKG.Try` in core/debug.lua: real errors are said in chat once (five different at most, sealed values safe). `openFailed`, the model setup and the other pcalls go through them; plain "does this exist" checks stay quiet.

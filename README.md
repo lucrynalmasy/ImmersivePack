@@ -2,7 +2,7 @@
 
 Four addons for WoW Forever that make Azeroth feel more like a place and less like a screen full of bars. Vibecoded by LUCRYN.
 
-**All four: [download ImmersivePack-1.2.0.zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersivePack-1.2.0.zip)** or [pick the ones you want](#whats-in-it). See [what each one does, with pictures](https://claude.ai/artifact/PxAEr7u8YGN3sqPQYACFZP).
+**All four: [download ImmersivePack-1.2.1.zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersivePack-1.2.1.zip)** or [pick the ones you want](#whats-in-it). See [what each one does, with pictures](https://claude.ai/artifact/PxAEr7u8YGN3sqPQYACFZP).
 
 ![Talking to an Ironforge Guard in ImmersiveQuest](pictures/hero.jpg)
 
@@ -23,7 +23,7 @@ Every download is the newest version. Only want one? Grab the standalone zip.
 
 Talk to an NPC and it plays like a scene, with both of you in it and the zone behind you. Works as a window or full screen.
 
-**[Download ImmersiveQuest 1.6.4](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveQuest-1.6.4.zip)** · Settings: `/iq`
+**[Download ImmersiveQuest 1.6.5](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveQuest-1.6.5.zip)** · Settings: `/iq`
 
 ### ImmersiveNames
 <img src="pictures/names.jpg" width="420" alt="A rider shown only as Human stranger with a question mark overhead">

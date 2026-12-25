@@ -5,8 +5,8 @@ local Debug = PKG.Debug
 
 -- global API for this addon
 IMMERSIVEQUEST_ADDON = {}
-IMMERSIVEQUEST_ADDON.VERSION_STRING = "ImmersiveQuest 1.6.4"
-IMMERSIVEQUEST_ADDON.VERSION = "1.6.4"
+IMMERSIVEQUEST_ADDON.VERSION_STRING = "ImmersiveQuest 1.6.5"
+IMMERSIVEQUEST_ADDON.VERSION = "1.6.5"
 
 -- setup slash commands
 _G["SLASH_IMMERSIVEQUEST1"] = "/iq"
@@ -100,7 +100,7 @@ function PKG.OpenSettings()
     local S = rawget(_G, "Settings")
     if c and S and S.OpenToCategory then
         local id = c.GetID and c:GetID() or c.ID
-        if pcall(S.OpenToCategory, id) then return true end
+        if PKG.Try("opening the settings", S.OpenToCategory, id) then return true end
     end
     DEFAULT_CHAT_FRAME:AddMessage("ImmersiveQuest: the settings are under Esc, Options, AddOns, ImmersiveQuest.")
     return false
