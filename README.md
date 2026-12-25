@@ -2,7 +2,7 @@
 
 Five addons for WoW Forever that make Azeroth feel more like a place and less like a screen full of bars. Vibecoded by LUCRYN.
 
-**All five: [download ImmersivePack-1.1.4.zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersivePack-1.1.4.zip)** or [pick just the ones you want](#whats-in-it). See [what each one does, with pictures](https://claude.ai/artifact/PxAEr7u8YGN3sqPQYACFZP).
+**All five: [download ImmersivePack-1.1.4.zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersivePack-1.1.4.zip)** or [pick the ones you want](#whats-in-it). See [what each one does, with pictures](https://claude.ai/artifact/PxAEr7u8YGN3sqPQYACFZP).
 
 ![Talking to an Ironforge Guard in ImmersiveQuest](pictures/hero.jpg)
 
@@ -16,9 +16,9 @@ Don't want one of them? Untick it. None of them need each other. Talent Guide al
 **Turn these off first,** they do the same job: other minimap addons, like ForeverMinimap or OpenMiniMap, and other quest or NPC talk windows, like StoryQuest. If you use Acquainted, type `/names switch` and the people you've met come along.
 
 ## What's in it
-Every download is the newest version. Only want one? Grab its own zip.
+Every download is the newest version. Only want one? Grab the standalone zip.
 
-| Addon | What it does | Settings | Just this one |
+| Addon | What it does | Settings | Standalone |
 | --- | --- | --- | --- |
 | Immersive Map | A wide gold minimap that goes anywhere on the screen | `/imap` | [1.2.2 zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveMap-1.2.2.zip) |
 | ImmersiveNames | You don't know anyone's name until you've met them | `/names` | [1.5.5 zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveNames-1.5.5.zip) |
