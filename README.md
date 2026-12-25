@@ -18,15 +18,54 @@ Don't want one of them? Untick it. None of them need each other. Talent Guide al
 ## What's in it
 Every download is the newest version. Only want one? Grab the standalone zip.
 
-| Addon | What it does | Settings | Standalone |
-| --- | --- | --- | --- |
-| Immersive Map | A wide gold minimap that goes anywhere on the screen | `/imap` | [1.2.2 zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveMap-1.2.2.zip) |
-| ImmersiveNames | You don't know anyone's name until you've met them | `/names` | [1.5.5 zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveNames-1.5.5.zip) |
-| ImmersiveQuest | Talking to an NPC plays like a scene | `/iq` | [1.6.4 zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveQuest-1.6.4.zip) |
-| ImmersiveLootFeed | Your loot slides in, then gets out of the way | `/ilf` | [1.2.2 zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveLootFeed-1.2.2.zip) |
-| OneForAll - Talent Guide | Glows the talent your next point goes in. Needs OneForAll | Esc > Options > AddOns | [1.3.0 zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/OneForAll_TalentGuide-1.3.0.zip) |
-
-![Immersive Map in Stormwind](pictures/map.jpg)
+<table>
+<tr>
+<td width="320"><img src="pictures/map.jpg" width="300" alt="Immersive Map showing Stormwind in a wide gold frame"></td>
+<td>
+<h3>Immersive Map</h3>
+A wide, gold-framed minimap that goes anywhere on the screen. Shows more land at the sides, zooms way out, and lights up your party.<br><br>
+Settings: <code>/imap</code><br>
+<b><a href="https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveMap-1.2.2.zip">Download Immersive Map 1.2.2</a></b>
+</td>
+</tr>
+<tr>
+<td width="320"><img src="pictures/names.jpg" width="300" alt="A rider shown only as Human stranger with a question mark overhead"></td>
+<td>
+<h3>ImmersiveNames</h3>
+You don't know anyone's name until you've met them. When someone says "I'm Tobin" in chat, you've met, and their name shows from then on.<br><br>
+Settings: <code>/names</code>, turn it off: <code>/names off</code><br>
+<b><a href="https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveNames-1.5.5.zip">Download ImmersiveNames 1.5.5</a></b>
+</td>
+</tr>
+<tr>
+<td width="320"><img src="pictures/quest.jpg" width="300" alt="Turning in a quest in the ImmersiveQuest story window"></td>
+<td>
+<h3>ImmersiveQuest</h3>
+Talk to an NPC and it plays like a scene, with both of you in it and the zone behind you. Works as a window or full screen.<br><br>
+Settings: <code>/iq</code><br>
+<b><a href="https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveQuest-1.6.4.zip">Download ImmersiveQuest 1.6.4</a></b>
+</td>
+</tr>
+<tr>
+<td width="320"><img src="pictures/loot.jpg" width="300" alt="Loot feed rows for items of every quality, money and cloth"></td>
+<td>
+<h3>ImmersiveLootFeed</h3>
+Your loot slides in at the bottom right, then gets out of the way. Scroll back through the last 100 lines, and it keeps working in dungeons.<br><br>
+Settings: <code>/ilf</code>, move it: <code>/ilf move</code><br>
+<b><a href="https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveLootFeed-1.2.2.zip">Download ImmersiveLootFeed 1.2.2</a></b><br>
+<sub>Picture drawn from the addon's own art, not a screenshot.</sub>
+</td>
+</tr>
+<tr>
+<td width="320"><img src="pictures/talents.jpg" width="300" alt="The next talent glowing in OneForAll's Talent Trees tab"></td>
+<td>
+<h3>Talent Guide</h3>
+Glows the talent your next point goes in. Paste in a leveling guide's talent order, or follow a preset from OneForAll.<br><br>
+Needs <a href="https://www.curseforge.com/wow/addons/oneforall">OneForAll</a> by Smoergi<br>
+<b><a href="https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/OneForAll_TalentGuide-1.3.0.zip">Download Talent Guide 1.3.0</a></b>
+</td>
+</tr>
+</table>
 
 ImmersiveNames hides strangers' names on purpose. Your nameplates aren't broken! `/names off` turns it off.
 
