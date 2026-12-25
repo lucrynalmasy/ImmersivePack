@@ -28,7 +28,7 @@ A wide, gold-framed minimap that goes anywhere on the screen. Shows more land at
 ### ImmersiveNames
 <img src="pictures/names.jpg" width="420" alt="A rider shown only as Human stranger with a question mark overhead">
 
-You don't know anyone's name until you've met them. When someone says "I'm Tobin" in chat, you've met, and their name shows from then on.
+You don't know anyone's name until you've met them. When someone says "I'm Tobin" in chat, you've met, and their name shows from then on. Strangers are blank on purpose, so your nameplates aren't broken!
 
 **[Download ImmersiveNames 1.5.5](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveNames-1.5.5.zip)** · Settings: `/names`, turn it off: `/names off`
 
@@ -55,8 +55,6 @@ Glows the talent your next point goes in. Paste in a leveling guide's talent ord
 
 **[Download Talent Guide 1.3.0](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/OneForAll_TalentGuide-1.3.0.zip)** · Needs [OneForAll](https://www.curseforge.com/wow/addons/oneforall) by Smoergi
 
-
-ImmersiveNames hides strangers' names on purpose. Your nameplates aren't broken! `/names off` turns it off.
 
 ## Something broke?
 Open an issue here with a screenshot. For the map, add what `/imap check` says. For names, `/names report`.
