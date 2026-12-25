@@ -1,0 +1,38 @@
+## Interface: 16001, 16002
+## Title: Immersive Map
+## Notes: A wide gold-framed minimap that goes anywhere on the screen, with the game's own nodes, quests and dots, more land at the sides and a far zoom.
+## Author: LUCRYN
+## Group: Immersive
+## Version: 1.2.2
+## X-Credits: TomLabs (ForeverMinimap, GPL-3.0), Edward and the OpenMap contributors (OpenMiniMap art, MIT)
+## OptionalDeps: ForeverCurios, ForeverGather, ForeverMinimap_HD, Polestar, ForeverMinimap, OpenMiniMap, Questie, TomTom
+## SavedVariables: ImmersiveMapDB
+## IconTexture: Interface\AddOns\ImmersiveMap\icon
+## AddonCompartmentFunc: ImmersiveMap_OnCompartment
+## X-License: GPL-3.0
+
+Tiles.lua
+WmoTiles.lua
+Core.lua
+Skin.lua
+Canvas.lua
+Indoor.lua
+Map.lua
+Info.lua
+Lights.lua
+Pins.lua
+Gather.lua
+Marks.lua
+Guide.lua
+Route.lua
+Places.lua
+Quests.lua
+Services.lua
+Tracked.lua
+Cursor.lua
+Group.lua
+Extras.lua
+Buttons.lua
+Chrome.lua
+Editor.lua
+Options.lua

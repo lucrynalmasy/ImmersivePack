@@ -1,0 +1,232 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/../../Blizzard_SharedXML/UI.xsd">
+<!-- Modified by LUCRYN for ImmersiveQuest (2026): renamed from StoryQuest, see CHANGES.md. Original: StoryQuest by nezroy, Apache License 2.0 (see LICENSE). -->
+    <Frame name="ImmersiveQuestFrame" hidden="true" frameStrata="HIGH" mixin="ImmersiveQuestFrameMixin" enableMouse="true">
+        <Size x="1024" y="512"></Size>
+        <Anchors>
+            <Anchor point="center" x="0" y="0" />
+        </Anchors>
+        <Layers>
+            <Layer level="BACKGROUND" textureSubLevel="-8">
+                <Texture parentKey="fullBackdrop" hidden="true">
+                    <Anchors>
+                        <Anchor point="TOPLEFT" relativeTo="UIParent" relativePoint="TOPLEFT"/>
+                        <Anchor point="BOTTOMRIGHT" relativeTo="UIParent" relativePoint="BOTTOMRIGHT"/>
+                    </Anchors>
+                    <Color r="0" g="0" b="0" a="1"/>
+                </Texture>
+            </Layer>
+            <Layer level="BACKGROUND">
+                <Texture parentKey="border" file="Interface/AddOns/ImmersiveQuest/textures/uistuff/borders.png">
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="16"/>
+                        <Anchor point="BOTTOMRIGHT" x="-16"/>
+                    </Anchors>
+                </Texture>
+                <Texture>
+                    <Color r="0" g="0" b="0"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="48" y="-32"/>
+                        <Anchor point="BOTTOMRIGHT" x="-48" y="32"/>
+                    </Anchors>
+                </Texture>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Frame parentKey="container">
+                <Size x="950" y="474"></Size>
+                <Anchors>
+                    <Anchor point="center" x="0" y="0"/>
+                </Anchors>
+                <Animations>
+                    <AnimationGroup parentKey="FadeIn" setToFinalAlpha="true">
+                        <Alpha childKey="mapBG" duration="0.2" fromAlpha="0" toAlpha="1"/>
+                    </AnimationGroup>
+                </Animations>
+                <Layers>
+                    <Layer level="BACKGROUND" textureSubLevel="1">
+                        <Texture parentKey="mapBG" file="Interface/AddOns/ImmersiveQuest/textures/backgrounds/Misc/default" alpha="0">
+                            <Size x="950" y="475"></Size>
+                            <Anchors>
+                                <Anchor point="TOP"/>
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                    <Layer level="BACKGROUND" textureSubLevel="2">
+                        <Texture parentKey="blackout_head" file="Interface/AddOns/ImmersiveQuest/textures/uistuff/fade_top.png">
+                            <Size x="950" y="150"/>
+                            <Anchors>
+                                <Anchor point="TOP"/>
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                </Layers>
+                <Frames>
+                    <DressUpModel parentKey="playerModel" alpha="0" mixin="ImmersiveQuestPlayerModelMixin">
+                        <Size x="474" y="474"></Size>
+                        <Anchors>
+                            <Anchor point="BOTTOMLEFT" relativePoint="BOTTOMLEFT" x="0" y="1"/>
+                        </Anchors>
+                        <Scripts>
+                            <OnShow method="OnShow"/>
+                            <OnHide method="OnHide"/>
+                            <OnModelLoaded method="OnModelLoaded"/>
+                        </Scripts>
+                        <Animations>
+                            <AnimationGroup parentKey="FadeIn" setToFinalAlpha="true">
+                                <Alpha duration="0.3" fromAlpha="0" toAlpha="1"/>
+                            </AnimationGroup>
+                        </Animations>
+                    </DressUpModel>
+                    <CinematicModel parentKey="giverModel" alpha="0" mixin="ImmersiveQuestGiverModelMixin">
+                        <Size x="700" y="474"></Size>
+                        <Anchors>
+                            <Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMRIGHT" x="0" y="1"/>
+                        </Anchors>
+                        <Scripts>
+                            <OnHide method="OnHide"/>
+                            <OnModelLoaded method="OnModelLoaded"/>
+                            <OnAnimFinished method="OnAnimFinished"/>
+                        </Scripts>
+                        <Animations>
+                            <AnimationGroup parentKey="FadeIn" setToFinalAlpha="true">
+                                <Alpha duration="0.3" fromAlpha="0" toAlpha="1"/>
+                            </AnimationGroup>
+                        </Animations>
+                    </CinematicModel>
+                    <Frame parentKey="dialog" enableMouse="true">
+                        <Size x="950" y="374"></Size>
+                        <Anchors>
+                            <Anchor point="center" x="0" y="-50"/>
+                        </Anchors>
+                        <Layers>
+                            <Layer level="OVERLAY" textureSubLevel="1">
+                                <Texture parentKey="blackout_feet" file="Interface/AddOns/ImmersiveQuest/textures/uistuff/fade_bottom.png">
+                                    <Size x="952" y="170"/>
+                                    <Anchors>
+                                        <Anchor point="BOTTOM" y="-1"/>
+                                    </Anchors>
+                                </Texture>
+                            </Layer>
+                            <Layer level="OVERLAY" textureSubLevel="2">
+                                <FontString parentKey="text" inherits="ImmersiveQuestDialogFont" justifyV="MIDDLE" spacing="5.0" maxLines="3">
+                                    <Size x="750" y="90"></Size>
+                                    <Anchors>
+                                        <Anchor point="BOTTOM" relativePoint="BOTTOM" x="0" y="24"/>
+                                    </Anchors>
+                                </FontString>
+                            </Layer>
+                        </Layers>
+                    </Frame>
+                    <Frame inherits="ImmersiveQuestSummaryFrameTemplate" parentKey="summary" hidden="true">
+                        <Anchors>
+                            <Anchor point="center" x="0" y="-50"/>
+                        </Anchors>
+                    </Frame>
+                    <Frame parentKey="floaty">
+                        <Size x="952" y="474"></Size>
+                        <Anchors>
+                            <Anchor point="TOP" relativePoint="TOP" x="0" y="0"/>
+                        </Anchors>
+                        <Layers>
+                            <Layer level="OVERLAY" textureSubLevel="3">
+                                <FontString parentKey="title" inherits="ImmersiveQuestTitleFont" justifyV="MIDDLE" justifyH="CENTER">
+                                    <Size y="90"/>
+                                    <Anchors>
+                                        <Anchor point="TOP" relativePoint="TOP" x="0" y="0"/>
+                                    </Anchors>
+                                </FontString>
+                                <Texture parentKey="inset" file="Interface/AddOns/ImmersiveQuest/textures/uistuff/inset4.png">
+                                    <Anchors>
+                                        <Anchor point="TOPLEFT" x="0" y="1"/>
+                                        <Anchor point="BOTTOMRIGHT" x="0" y="0"/>
+                                    </Anchors>
+                                </Texture>
+                            </Layer>
+                        </Layers>
+                    </Frame>
+
+                    <Frame parentKey="choices" hidden="true" frameLevel="8">
+                        <Size x="420" y="40"/>
+                        <Anchors>
+                            <Anchor point="TOP" x="0" y="-100"/>
+                        </Anchors>
+                        <Layers>
+                            <Layer level="BACKGROUND">
+                                <Texture parentKey="bg">
+                                    <Anchors>
+                                        <Anchor point="TOPLEFT"/>
+                                        <Anchor point="BOTTOMRIGHT"/>
+                                    </Anchors>
+                                    <Color r="0" g="0" b="0" a="0.6"/>
+                                </Texture>
+                            </Layer>
+                            <Layer level="BORDER">
+                                <Texture parentKey="lineTop" file="Interface/AddOns/ImmersiveQuest/textures/uistuff/rule.png">
+                                    <Size y="4"/>
+                                    <Anchors>
+                                        <Anchor point="TOPLEFT" x="16" y="2"/>
+                                        <Anchor point="TOPRIGHT" x="-16" y="2"/>
+                                    </Anchors>
+                                </Texture>
+                                <Texture parentKey="lineBottom" file="Interface/AddOns/ImmersiveQuest/textures/uistuff/rule.png">
+                                    <Size y="4"/>
+                                    <Anchors>
+                                        <Anchor point="BOTTOMLEFT" x="16" y="-2"/>
+                                        <Anchor point="BOTTOMRIGHT" x="-16" y="-2"/>
+                                    </Anchors>
+                                </Texture>
+                            </Layer>
+                        </Layers>
+                        <Animations>
+                            <AnimationGroup parentKey="FadeIn" setToFinalAlpha="true">
+                                <Alpha duration="0.2" fromAlpha="0" toAlpha="1"/>
+                            </AnimationGroup>
+                        </Animations>
+                    </Frame>
+
+                    <Button parentKey="closeButton" frameLevel="12">
+                        <Size x="12" y="12"/>
+                        <Anchors>
+                            <Anchor point="TOPRIGHT" x="-18" y="-20"/>
+                        </Anchors>
+                        <NormalTexture file="Interface/AddOns/ImmersiveQuest/textures/icons/close.png" alpha="0.7"/>
+                        <HighlightTexture file="Interface/AddOns/ImmersiveQuest/textures/icons/close.png" alphaMode="ADD" alpha="0.5"/>
+                    </Button>
+                    <Button parentKey="fullButton" frameLevel="12">
+                        <Size x="22" y="22"/>
+                        <Anchors>
+                            <Anchor point="TOPRIGHT" x="-12" y="-12"/>
+                        </Anchors>
+                        <NormalTexture file="Interface/AddOns/ImmersiveQuest/textures/icons/fullscreen.png" alpha="0.7"/>
+                        <HighlightTexture file="Interface/AddOns/ImmersiveQuest/textures/icons/fullscreen.png" alphaMode="ADD" alpha="0.5"/>
+                    </Button>
+
+                    <Button parentKey="acceptButton" inherits="ImmersiveQuestButtonTemplate" frameLevel="10" hidden="true">
+                        <Anchors>
+                            <Anchor point="TOPLEFT" relativePoint="BOTTOMLEFT" x="5" y="10"/>
+                        </Anchors>
+                    </Button>
+                    <Button parentKey="cancelButton" inherits="ImmersiveQuestButtonTemplate" frameLevel="10" hidden="true">
+                        <Anchors>
+                            <Anchor point="TOPRIGHT" relativePoint="BOTTOMRIGHT" x="-5" y="10"/>
+                        </Anchors>
+                    </Button>
+
+                </Frames>
+            </Frame>
+
+            <Button parentKey="resizeButton" frameLevel="20">
+                <Size x="18" y="18"/>
+                <Anchors>
+                    <Anchor point="BOTTOMRIGHT" x="-52" y="36"/>
+                </Anchors>
+                <NormalTexture file="Interface/AddOns/ImmersiveQuest/textures/icons/resize.png" alpha="0.6"/>
+                <HighlightTexture file="Interface/AddOns/ImmersiveQuest/textures/icons/resize.png" alphaMode="ADD" alpha="0.6"/>
+            </Button>
+
+        </Frames>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+		</Scripts>
+    </Frame>
+</Ui>

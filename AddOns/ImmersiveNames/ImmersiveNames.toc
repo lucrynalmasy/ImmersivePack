@@ -1,0 +1,23 @@
+## Interface: 16001, 16002
+## Title: ImmersiveNames
+## Notes: Strangers have no name, bar or level over their heads until you've met them. Meet someone from their right-click menu, with /meet, or just by hearing them say their name.
+## Author: LUCRYN
+## Group: Immersive
+## Version: 1.5.5
+## OptionalDeps: Acquainted, BlizzThreatPlates-Forever, totalRP3
+## SavedVariables: ImmersiveNamesDB
+## SavedVariablesPerCharacter: ImmersiveNamesCharDB
+## IconTexture: Interface\AddOns\ImmersiveNames\Art\BarIcon
+## AddonCompartmentFunc: ImmersiveNames_OnAddonCompartmentClick
+
+BarButton.lua
+Core.lua
+People.lua
+Ask.lua
+Hearing.lua
+Plates.lua
+Game.lua
+Tooltip.lua
+Glance.lua
+Options.lua
+Start.lua

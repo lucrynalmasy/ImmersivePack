@@ -1,0 +1,19 @@
+## Interface: 16001, 16002
+## Title: OneForAll - Talent Guide
+## Notes: Add-on for OneForAll: glows the talent your next point goes in, following your OneForAll talent preset or a talent order you paste from a guide, on the game's talent window and in OneForAll's Talent Trees tab.
+## Author: LUCRYN
+## Version: 1.3.0
+## Dependencies: OneForAll
+## SavedVariables: OneForAllTalentGuideDB
+## SavedVariablesPerCharacter: OneForAllTalentGuideCharDB
+
+Plan.lua
+Source.lua
+Paste.lua
+Live.lua
+Glow.lua
+Popup.lua
+GameWindow.lua
+OFATab.lua
+Options.lua
+Core.lua

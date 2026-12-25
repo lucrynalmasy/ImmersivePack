@@ -1,0 +1,42 @@
+## Interface: 16001, 16002
+## Title: ImmersiveQuest
+## Notes: Talk to any NPC in a wide, dark story window: the greeting plays like dialogue, then the NPC's quests and options show as a numbered list.
+## Author: LUCRYN
+## Group: Immersive
+## X-Credits: Based on StoryQuest by nezroy (Apache 2.0), a fork of GW2 UI's quest window. Posed NPC list from cmangos classic-db (GPL-3.0)
+## X-License: GPL-3.0 (parts from StoryQuest: Apache-2.0)
+## Version: 1.6.4
+## OptionalDeps: _DebugLog, BugSack, Spoken
+## DefaultState: Enabled
+## IconTexture: Interface\AddOns\ImmersiveQuest\textures\logo.png
+## AddonCompartmentFunc: ImmersiveQuest_OnAddonCompartmentClick
+## SavedVariablesPerCharacter: IMMERSIONQUEST_CHAR_DB
+## SavedVariables: IMMERSIONQUEST_DB
+
+core\debug.lua
+core\FeatureFlags.lua
+core\[Game]\FeatureFlags.lua
+
+data\MiscData.lua
+data\PoseData.lua
+data\MapData.lua
+data\ModelData.lua
+data\PlayerData.lua
+
+core\SharedItems.xml
+settings\Settings.lua
+core\QuestGiverMixin.lua
+core\QuestPlayerMixin.lua
+core\QuestReqItems.lua
+core\QuestReqItems.xml
+core\QuestSummary.lua
+core\QuestSummary.xml
+core\Dialogue.lua
+core\SpokenSync.lua
+core\Rewards.lua
+core\Parchment.lua
+core\ImmersiveQuestFrame.lua
+core\ImmersiveQuestFrame.xml
+
+BarButton.lua
+ImmersiveQuest.lua

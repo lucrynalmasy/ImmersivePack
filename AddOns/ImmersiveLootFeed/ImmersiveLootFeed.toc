@@ -1,0 +1,22 @@
+## Interface: 16001, 16002
+## Title: ImmersiveLootFeed
+## Notes: A small loot feed at the bottom right: items, money and currency slide in, stack up and leave one by one. Keeps working inside dungeons. Movable in Edit Mode.
+## Author: LUCRYN
+## Group: Immersive
+## Version: 1.2.2
+## SavedVariables: ImmersiveLootFeedDB
+## IconTexture: Interface\AddOns\ImmersiveLootFeed\Art\BarIcon
+## AddonCompartmentFunc: ImmersiveLootFeed_OnAddonCompartmentClick
+
+Libs\LibStub\LibStub.lua
+Libs\LibEditMode\embed.xml
+
+BarButton.lua
+Core.lua
+Item.lua
+Ledger.lua
+History.lua
+Feed.lua
+Sources.lua
+EditMode.lua
+Options.lua

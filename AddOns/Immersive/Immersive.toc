@@ -1,0 +1,6 @@
+## Interface: 16001, 16002
+## Title: Immersive
+## Notes: The header for LUCRYN's Immersive addons in the AddOns list: ImmersiveLootFeed, ImmersiveQuest, ImmersiveTargetFrame, ImmersiveMap, ImmersiveNames. It does nothing by itself, so you can leave it on.
+## Author: LUCRYN
+## Version: 1.0.4
+## IconTexture: Interface\Icons\INV_Misc_Book_09
