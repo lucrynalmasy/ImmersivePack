@@ -18,12 +18,12 @@ Don't want one of them? Untick it. None of them need each other.
 ## What's in it
 Every download is the newest version. Only want one? Grab the standalone zip.
 
-### Immersive Map
-<img src="pictures/map.jpg" width="420" alt="Immersive Map showing Stormwind in a wide gold frame">
+### ImmersiveQuest
+<img src="pictures/quest.jpg" width="420" alt="Turning in a quest in the ImmersiveQuest story window">
 
-A wide, gold-framed minimap that goes anywhere on the screen. Shows more land at the sides, zooms way out, and lights up your party.
+Talk to an NPC and it plays like a scene, with both of you in it and the zone behind you. Works as a window or full screen.
 
-**[Download Immersive Map 1.2.2](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveMap-1.2.2.zip)** · Settings: `/imap`
+**[Download ImmersiveQuest 1.6.4](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveQuest-1.6.4.zip)** · Settings: `/iq`
 
 ### ImmersiveNames
 <img src="pictures/names.jpg" width="420" alt="A rider shown only as Human stranger with a question mark overhead">
@@ -32,12 +32,12 @@ You don't know anyone's name until you've met them. When someone says "I'm Tobin
 
 **[Download ImmersiveNames 1.5.5](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveNames-1.5.5.zip)** · Settings: `/names`, turn it off: `/names off`
 
-### ImmersiveQuest
-<img src="pictures/quest.jpg" width="420" alt="Turning in a quest in the ImmersiveQuest story window">
+### Immersive Map
+<img src="pictures/map.jpg" width="420" alt="Immersive Map showing Stormwind in a wide gold frame">
 
-Talk to an NPC and it plays like a scene, with both of you in it and the zone behind you. Works as a window or full screen.
+A wide, gold-framed minimap that goes anywhere on the screen. Shows more land at the sides, zooms way out, and lights up your party.
 
-**[Download ImmersiveQuest 1.6.4](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveQuest-1.6.4.zip)** · Settings: `/iq`
+**[Download Immersive Map 1.2.2](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveMap-1.2.2.zip)** · Settings: `/imap`
 
 ### ImmersiveLootFeed
 <img src="pictures/loot.jpg" width="420" alt="Loot feed rows for items of every quality, money and cloth">
