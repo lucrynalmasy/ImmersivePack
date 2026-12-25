@@ -2,7 +2,7 @@
 
 Five addons for WoW Forever that make Azeroth feel more like a place and less like a screen full of bars. Vibecoded by LUCRYN.
 
-**[Download ImmersivePack-1.1.4.zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersivePack-1.1.4.zip)** and see [what each one does, with pictures](https://claude.ai/artifact/PxAEr7u8YGN3sqPQYACFZP).
+**All five: [download ImmersivePack-1.1.4.zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersivePack-1.1.4.zip)** or [pick just the ones you want](#whats-in-it). See [what each one does, with pictures](https://claude.ai/artifact/PxAEr7u8YGN3sqPQYACFZP).
 
 ![Talking to an Ironforge Guard in ImmersiveQuest](pictures/hero.jpg)
 
@@ -16,13 +16,15 @@ Don't want one of them? Untick it. None of them need each other. Talent Guide al
 **Turn these off first,** they do the same job: other minimap addons, like ForeverMinimap or OpenMiniMap, and other quest or NPC talk windows, like StoryQuest. If you use Acquainted, type `/names switch` and the people you've met come along.
 
 ## What's in it
-| Addon | Version | Settings | What it does |
+Every download is the newest version. Only want one? Grab its own zip.
+
+| Addon | What it does | Settings | Just this one |
 | --- | --- | --- | --- |
-| Immersive Map | 1.2.2 | `/imap` | A wide gold minimap that goes anywhere on the screen |
-| ImmersiveNames | 1.5.5 | `/names` | You don't know anyone's name until you've met them |
-| ImmersiveQuest | 1.6.4 | `/iq` | Talking to an NPC plays like a scene |
-| ImmersiveLootFeed | 1.2.2 | `/ilf` | Your loot slides in, then gets out of the way |
-| OneForAll - Talent Guide | 1.3.0 | Esc > Options > AddOns | Glows the talent your next point goes in |
+| Immersive Map | A wide gold minimap that goes anywhere on the screen | `/imap` | [1.2.2 zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveMap-1.2.2.zip) |
+| ImmersiveNames | You don't know anyone's name until you've met them | `/names` | [1.5.5 zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveNames-1.5.5.zip) |
+| ImmersiveQuest | Talking to an NPC plays like a scene | `/iq` | [1.6.4 zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveQuest-1.6.4.zip) |
+| ImmersiveLootFeed | Your loot slides in, then gets out of the way | `/ilf` | [1.2.2 zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveLootFeed-1.2.2.zip) |
+| OneForAll - Talent Guide | Glows the talent your next point goes in. Needs OneForAll | Esc > Options > AddOns | [1.3.0 zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/OneForAll_TalentGuide-1.3.0.zip) |
 
 ![Immersive Map in Stormwind](pictures/map.jpg)
 
