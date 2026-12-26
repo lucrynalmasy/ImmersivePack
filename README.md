@@ -26,11 +26,11 @@ Talk to an NPC and it plays like a scene, with both of you in it and the zone be
 **[Download ImmersiveQuest 1.6.5](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveQuest-1.6.5.zip)** · Settings: `/iq`
 
 ### ImmersiveNames
-<img src="pictures/names.jpg" width="420" alt="A rider shown only as Human stranger with a question mark overhead">
+<img src="pictures/names.jpg" width="800" alt="The same mage three times: grey name with a question mark, gold name, and only a question mark">
 
-<sub>Picture shows the Icon only setting.</sub>
+<sub>Left: a stranger, with the mouse on them. Middle: the same person after you've met. Right: a stranger with the setting on Icon only.</sub>
 
-You don't know anyone's name until you've met them. When someone says "I'm Tobin" in chat, you've met, and their name shows from then on. Strangers have nothing over their heads until you mouse over one, then you see their name in grey with a question mark.
+You don't know anyone's name until you've met them. When someone says "I'm Elyra" in chat, you've met, and their name shows from then on. Strangers have nothing over their heads until you mouse over one, then you see their name in grey with a question mark.
 
 **[Download ImmersiveNames 1.5.9](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveNames-1.5.9.zip)** · Settings: `/names`, turn it off: `/names off`
 
