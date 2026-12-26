@@ -68,6 +68,12 @@ local function turn(key, list, dir)
 end
 O.Step = {
   size = function(dir) db().size = math.max(10, math.min(40, db().size + dir * 2)) end,
+  -- below 10 is "Same as met"
+  strangerSize = function(dir)
+    local size = db().strangerSize
+    if size == 0 then size = dir > 0 and 10 or 0 else size = math.min(40, size + dir * 2) end
+    db().strangerSize = size >= 10 and size or 0
+  end,
   font = function(dir) db().font = around(db().font, dir, #ns.FONTS) end,
   color = function(dir) turn("color", ns.COLORS, dir) end,
   glance = function(dir) turn("glance", ns.GLANCES, dir) end,
@@ -151,19 +157,22 @@ local COLS = 4
 local function buildIcons()
   icons = newPage("Strangers", "Strangers", "What you see when you mouse over or target someone you haven't met. Click an icon to use it.")
   stepper(icons, -72, "Looking at a stranger", function() return GLANCE_NAMES[db().glance] end, O.Step.glance)
-  stepper(icons, -98, "On the target frame", function()
+  stepper(icons, -98, "Size over their head", function()
+    return db().strangerSize > 0 and tostring(db().strangerSize) or "Same as met"
+  end, O.Step.strangerSize)
+  stepper(icons, -124, "On the target frame", function()
     if db().targetIcon ~= "off" and next(db().targetSpot) then return "Where you put it" end
     return TARGET_NAMES[db().targetIcon]
   end, O.Step.targetIcon)
-  label(icons, 372, -98, "Shift-drag moves it, Shift-right-click resets.", "GameFontHighlightSmall")
-  stepper(icons, -124, "Its size there", function() return db().targetSize .. "%" end, O.Step.targetSize)
-  check(icons, -150, "Hide a stranger's guild in the tooltip", "hideGuild")
+  label(icons, 372, -124, "Shift-drag moves it, Shift-right-click resets.", "GameFontHighlightSmall")
+  stepper(icons, -150, "Its size there", function() return db().targetSize .. "%" end, O.Step.targetSize)
+  check(icons, -176, "Hide a stranger's guild in the tooltip", "hideGuild")
   local function trp() return ns.Tooltip.trpHooked end
-  check(icons, -150, "TRP 3: Hide strangers' profiles", "trp3", nil, 330, trp)
-  check(icons, -176, "TRP 3: Keep Currently and OOC notes", "trpNotes", nil, 330, trp)
+  check(icons, -176, "TRP 3: Hide strangers' profiles", "trp3", nil, 330, trp)
+  check(icons, -202, "TRP 3: Keep Currently and OOC notes", "trpNotes", nil, 330, trp)
   O.icons = {}
   for i, icon in ipairs(ns.ICONS) do
-    local x, y = 24 + ((i - 1) % COLS) * 142, -206 - math.floor((i - 1) / COLS) * 112
+    local x, y = 24 + ((i - 1) % COLS) * 142, -232 - math.floor((i - 1) / COLS) * 112
     local b = CreateFrame("Button", nil, icons)
     b:SetSize(132, 108)
     b:SetPoint("TOPLEFT", icons, "TOPLEFT", x, y)

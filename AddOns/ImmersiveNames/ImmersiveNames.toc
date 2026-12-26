@@ -3,7 +3,7 @@
 ## Notes: Strangers have no name, bar or level over their heads until you've met them. Meet someone from their right-click menu, with /meet, or just by hearing them say their name.
 ## Author: LUCRYN
 ## Group: Immersive
-## Version: 1.5.5
+## Version: 1.5.6
 ## OptionalDeps: Acquainted, BlizzThreatPlates-Forever, totalRP3
 ## SavedVariables: ImmersiveNamesDB
 ## SavedVariablesPerCharacter: ImmersiveNamesCharDB

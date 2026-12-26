@@ -162,9 +162,9 @@ end)
 ---------------------------------------------------------------------------
 -- Our floating name
 ---------------------------------------------------------------------------
-function L.SetFont(fs, scale)
+function L.SetFont(fs, scale, base)
   local f = ns.FONTS[ns.db.font] or ns.FONTS[1]
-  local size = math.max(6, math.floor(ns.db.size * (f[3] or 1) * (scale or 1) + 0.5))
+  local size = math.max(6, math.floor((base or ns.db.size) * (f[3] or 1) * (scale or 1) + 0.5))
   local path = f[2] or STANDARD_TEXT_FONT
   local key = path .. size
   if fs.key == key then return end
@@ -190,7 +190,7 @@ local function write(r, unit, name, stranger)
     if bar then r.label:SetPoint("BOTTOM", bar, "TOP", 0, 4)
     else r.label:SetPoint("CENTER", r.plate, "CENTER", 0, 0) end
   end
-  L.SetFont(r.label)
+  L.SetFont(r.label, 1, stranger and ns.Glance.Size() or nil)
   if stranger then r.label:SetTextColor(0.72, 0.72, 0.72) else r.label:SetTextColor(color(unit)) end
   r.label:SetText(name)
   r.label:Show()

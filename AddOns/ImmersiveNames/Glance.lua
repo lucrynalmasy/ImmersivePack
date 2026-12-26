@@ -11,13 +11,15 @@ function G.Icon(id) return DIR .. (id or ns.db.icon) end
 function G.Mark(size) return string.format("|T%s:%d:%d|t", G.Icon(), size, size) end
 function G.Marked(text) return text:find(DIR, 1, true) ~= nil end
 
+-- how big it is over their head: its own size, or the one for people you've met
+function G.Size() return ns.db.strangerSize > 0 and ns.db.strangerSize or ns.db.size end
 function G.On() return ns.active and (ns.db.glance == "icon" or ns.db.glance == "only") end
 -- What goes over a stranger you're looking at, or nil
 function G.Text(unit)
   if not G.On() then return nil end
-  if ns.db.glance == "only" then return G.Mark(math.floor(ns.db.size * 1.7 + 0.5)) end
+  if ns.db.glance == "only" then return G.Mark(math.floor(G.Size() * 1.7 + 0.5)) end
   local name = ns.People.FullName(unit)
-  return name and G.Mark(math.floor(ns.db.size * 1.2 + 0.5)) .. " " .. name
+  return name and G.Mark(math.floor(G.Size() * 1.2 + 0.5)) .. " " .. name
 end
 
 -- The plates you're looking at. Only these two are ever drawn for it.
