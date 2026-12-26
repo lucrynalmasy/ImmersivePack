@@ -68,11 +68,16 @@ local function turn(key, list, dir)
 end
 O.Step = {
   size = function(dir) db().size = math.max(10, math.min(40, db().size + dir * 2)) end,
-  -- below 10 is "Same as met"
+  -- "2 under met", "Same as met", 10, 12 ... 40
   strangerSize = function(dir)
     local size = db().strangerSize
-    if size == 0 then size = dir > 0 and 10 or 0 else size = math.min(40, size + dir * 2) end
-    db().strangerSize = size >= 10 and size or 0
+    if size < 10 then
+      if dir > 0 then size = size < 0 and 0 or 10 else size = -2 end
+    else
+      size = math.min(40, size + dir * 2)
+      if size < 10 then size = 0 end
+    end
+    db().strangerSize = size
   end,
   font = function(dir) db().font = around(db().font, dir, #ns.FONTS) end,
   color = function(dir) turn("color", ns.COLORS, dir) end,
@@ -158,7 +163,7 @@ local function buildIcons()
   icons = newPage("Strangers", "Strangers", "What you see when you mouse over or target someone you haven't met. Click an icon to use it.")
   stepper(icons, -72, "Looking at a stranger", function() return GLANCE_NAMES[db().glance] end, O.Step.glance)
   stepper(icons, -98, "Size over their head", function()
-    return db().strangerSize > 0 and tostring(db().strangerSize) or "Same as met"
+    return db().strangerSize > 0 and tostring(db().strangerSize) or db().strangerSize < 0 and "2 under met" or "Same as met"
   end, O.Step.strangerSize)
   stepper(icons, -124, "On the target frame", function()
     if db().targetIcon ~= "off" and next(db().targetSpot) then return "Where you put it" end

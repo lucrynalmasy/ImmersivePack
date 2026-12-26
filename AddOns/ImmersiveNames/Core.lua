@@ -1,7 +1,7 @@
 -- ImmersiveNames: you don't know anyone's name until you've met them.
 -- Core: sealed-value guards, error reports, saved settings, events.
 local ADDON, ns = ...
-ns.VERSION = "1.5.8"
+ns.VERSION = "1.5.9"
 ns.ADDON = ADDON
 
 ---------------------------------------------------------------------------
@@ -109,7 +109,7 @@ ns.DEFAULTS = {
   guild = true,       -- guildmates, group and friends count as met
   group = true,
   friends = true,
-  glance = "only",    -- a stranger you mouse over or target: "icon" their name with the
+  glance = "icon",    -- a stranger you mouse over or target: "icon" their name with the
                       -- stranger icon, "only" just the icon, "hide" no name in the
                       -- tooltip, "game" as the game has it
   icon = "ironportrait",
@@ -122,7 +122,7 @@ ns.DEFAULTS = {
   surname = true,
   guildLine = false,
   size = 20,
-  strangerSize = 0,   -- over a stranger's head; 0 is the same as people you've met
+  strangerSize = -2,  -- over a stranger's head: 0 is the same as people you've met, -2 is 2 under that
   color = "gold",     -- gold, class, white
   font = 1,
 }
@@ -162,14 +162,16 @@ function ns.FillDB(db)
     if db.tooltip == false then db.glance = "game" end
     db.tooltip = nil
   end
-  -- Up to 1.5.3 it started on name and icon. Only a fresh install starts on the icon alone.
-  if not fresh and type(db.glance) ~= "string" then db.glance = "icon" end
+  -- Strangers only start 2 smaller on a fresh install. Up to 1.5.5 there was no size of their own.
+  if not fresh and type(db.strangerSize) ~= "number" then db.strangerSize = 0 end
   for k, v in pairs(ns.DEFAULTS) do
     if type(db[k]) ~= type(v) then db[k] = v end
   end
   db.size = number(db.size, 10, 40, 20)
-  db.strangerSize = number(db.strangerSize, 0, 40, 0)
-  if db.strangerSize < 10 then db.strangerSize = 0 end
+  if db.strangerSize ~= -2 then
+    db.strangerSize = number(db.strangerSize, 0, 40, 0)
+    if db.strangerSize < 10 then db.strangerSize = 0 end
+  end
   db.font = number(db.font, 1, #ns.FONTS, 1)
   db.color = oneOf(db.color, ns.COLORS, "gold")
   db.glance = oneOf(db.glance, ns.GLANCES, ns.DEFAULTS.glance)

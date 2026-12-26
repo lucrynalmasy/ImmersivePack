@@ -2,7 +2,7 @@
 
 Four addons for WoW Forever that make Azeroth feel more like a place and less like a screen full of bars. Vibecoded by LUCRYN.
 
-**All four: [download ImmersivePack-1.2.3.zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersivePack-1.2.3.zip)** or [pick the ones you want](#whats-in-it). See [what each one does, with pictures](https://claude.ai/artifact/PxAEr7u8YGN3sqPQYACFZP).
+**All four: [download ImmersivePack-1.2.4.zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersivePack-1.2.4.zip)** or [pick the ones you want](#whats-in-it). See [what each one does, with pictures](https://claude.ai/artifact/PxAEr7u8YGN3sqPQYACFZP).
 
 ![Talking to an Ironforge Guard in ImmersiveQuest](pictures/hero.jpg)
 
@@ -28,9 +28,11 @@ Talk to an NPC and it plays like a scene, with both of you in it and the zone be
 ### ImmersiveNames
 <img src="pictures/names.jpg" width="420" alt="A rider shown only as Human stranger with a question mark overhead">
 
-You don't know anyone's name until you've met them. When someone says "I'm Tobin" in chat, you've met, and their name shows from then on. Strangers are blank on purpose.
+<sub>Picture shows the Icon only setting.</sub>
 
-**[Download ImmersiveNames 1.5.8](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveNames-1.5.8.zip)** · Settings: `/names`, turn it off: `/names off`
+You don't know anyone's name until you've met them. When someone says "I'm Tobin" in chat, you've met, and their name shows from then on. Strangers have nothing over their heads until you mouse over one, then you see their name in grey with a question mark.
+
+**[Download ImmersiveNames 1.5.9](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveNames-1.5.9.zip)** · Settings: `/names`, turn it off: `/names off`
 
 ### Immersive Map
 <img src="pictures/map.jpg" width="420" alt="Immersive Map showing Stormwind in a wide gold frame">

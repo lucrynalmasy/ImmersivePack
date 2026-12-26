@@ -12,7 +12,10 @@ function G.Mark(size) return string.format("|T%s:%d:%d|t", G.Icon(), size, size)
 function G.Marked(text) return text:find(DIR, 1, true) ~= nil end
 
 -- how big it is over their head: its own size, or the one for people you've met
-function G.Size() return ns.db.strangerSize > 0 and ns.db.strangerSize or ns.db.size end
+function G.Size()
+  local own = ns.db.strangerSize
+  return own > 0 and own or ns.db.size + own
+end
 function G.On() return ns.active and (ns.db.glance == "icon" or ns.db.glance == "only") end
 -- What goes over a stranger you're looking at, or nil
 function G.Text(unit)
