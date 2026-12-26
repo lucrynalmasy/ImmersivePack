@@ -1,7 +1,7 @@
 -- ImmersiveNames: you don't know anyone's name until you've met them.
 -- Core: sealed-value guards, error reports, saved settings, events.
 local ADDON, ns = ...
-ns.VERSION = "1.5.9"
+ns.VERSION = "1.5.10"
 ns.ADDON = ADDON
 
 ---------------------------------------------------------------------------
@@ -122,6 +122,8 @@ ns.DEFAULTS = {
   surname = true,
   guildLine = false,
   size = 20,
+  diary = true,       -- Social Diary: ask about people you keep running into
+  diaryTimes = 3,     -- how many times that takes
   strangerSize = -2,  -- over a stranger's head: 0 is the same as people you've met, -2 is 2 under that
   color = "gold",     -- gold, class, white
   font = 1,
@@ -172,6 +174,7 @@ function ns.FillDB(db)
     db.strangerSize = number(db.strangerSize, 0, 40, 0)
     if db.strangerSize < 10 then db.strangerSize = 0 end
   end
+  db.diaryTimes = number(db.diaryTimes, 1, 20, 3)
   db.font = number(db.font, 1, #ns.FONTS, 1)
   db.color = oneOf(db.color, ns.COLORS, "gold")
   db.glance = oneOf(db.glance, ns.GLANCES, ns.DEFAULTS.glance)

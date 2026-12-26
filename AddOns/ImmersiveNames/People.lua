@@ -59,7 +59,7 @@ function P.Label(guid, unit)
   if r then return ns.db.surname and r.name or r.name:match("^%S+") end
 end
 
-local HOW = { menu = "introduced", said = "said their name", import = "from Acquainted", friend = "introduced" }
+local HOW = { menu = "introduced", said = "said their name", import = "from Acquainted", friend = "introduced", diary = "ran into them" }
 P.HOW = HOW
 
 function P.Meet(guid, name, how, nick)
@@ -70,6 +70,7 @@ function P.Meet(guid, name, how, nick)
     r = { how = how, at = time(), where = ns.Ask(rawget(_G, "GetRealZoneText")) }
     met()[guid] = r
   end
+  if type(ns.char.asked) == "table" then ns.char.asked[guid] = nil end
   r.name = name
   if nick then
     nick = nick:gsub("|", ""):match("^%s*(.-)%s*$"):sub(1, 40)
@@ -82,6 +83,7 @@ function P.Forget(guid)
   local r = met()[guid]
   if not r then return nil end
   met()[guid] = nil
+  ns.Diary.NotNow(guid)          -- or it would ask about them right away
   ns.Changed()
   return r.name
 end

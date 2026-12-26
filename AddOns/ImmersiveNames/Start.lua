@@ -68,7 +68,8 @@ end
 function ns.ReportLines()
   local out = { ns.VERSION .. ", " .. (ns.active and "on" or "off: " .. (ns.Why() or "starting")) .. ". Threat Plates "
     .. (ns.Loaded("BlizzThreatPlates-Forever") and "on" or "not loaded") .. ". Total RP 3 "
-    .. (ns.Tooltip.trpHooked and (ns.Tooltip.barHooked and "found" or "found, no target bar") or "not loaded") .. "." }
+    .. (ns.Tooltip.trpHooked and (ns.Tooltip.barHooked and "found" or "found, no target bar") or "not loaded")
+    .. ". Social Diary " .. (ns.Diary.Here() and "found" or "not loaded") .. "." }
   local c = ns.Plates.Count()
   out[#out + 1] = #ns.People.List() .. " met. Around you: " .. c.met .. " known, " .. c.strangers .. " strangers, " .. c.hurt
     .. " hurt. Showing when they shouldn't: " .. c.showing .. "."

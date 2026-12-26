@@ -372,6 +372,7 @@ end
 local function paint(r)
   local unit = r.unit
   local who, guid = L.Who(unit)
+  local new = who == "stranger" and r.who ~= who
   r.who = who
   if not who or (who == "met" and ns.db.metBars) then
     r.hurt = nil
@@ -383,6 +384,7 @@ local function paint(r)
   local stranger = who == "stranger"
   if stranger and ns.Glance.At(r) then name = ns.Glance.Text(unit) end
   if name then write(r, unit, name, stranger) else r.label:Hide(); r.guild:Hide() end
+  if new then ns.Diary.Seen(unit, guid) end
 end
 local function safePaint(r)
   if r.unit and not ns.Try("drawing a nameplate", paint, r) then clear(r) end

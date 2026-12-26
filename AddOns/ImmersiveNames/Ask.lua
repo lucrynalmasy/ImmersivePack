@@ -66,7 +66,7 @@ local function nextOne()
   if InCombatLockdown() or not ns.active then return end
   while queue[1] do
     local q = table.remove(queue, 1)
-    if not q.stale or not q.stale() then current = q; break end
+    if not q.stale or not q.stale(true) then current = q; break end
   end
   if not current then return end
   if not frame then build() end
@@ -79,8 +79,8 @@ local function nextOne()
   C_Timer.After(A.WAIT, function() if serial == mine and current then nextOne() end end)
 end
 
--- q: key (what makes it the same question), text, yes(), stale() true when it
--- no longer needs asking
+-- q: key (what makes it the same question), text, yes(), stale(showing) true when
+-- it no longer needs asking, no() when it remembers a No by itself
 function A.Add(q)
   if declined[q.key] or (current and current.key == q.key) then return false end
   for _, other in ipairs(queue) do if other.key == q.key then return false end end
@@ -94,6 +94,7 @@ function A.Answer(yes)
   if not q then return end
   if yes then
     if not (q.stale and q.stale()) then ns.Try("answering", q.yes) end
+  elseif q.no then ns.Try("answering", q.no)
   elseif not q.test then
     declined[q.key] = true
   end

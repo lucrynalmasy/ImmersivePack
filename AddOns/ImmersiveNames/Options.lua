@@ -44,15 +44,23 @@ local function check(parent, y, text, key, after, x, usable)
   end
   O.checks[key] = { box = cb, text = fs }
 end
-local function stepper(parent, y, text, show, step)
-  label(parent, 20, y, text)
+local function stepper(parent, y, text, show, step, usable)
+  local name = label(parent, 20, y, text)
   local val = parent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
   val:SetPoint("TOPLEFT", parent, "TOPLEFT", 200, y)
   val:SetWidth(130)
   val:SetJustifyH("CENTER")
-  button(parent, 172, y + 4, 24, "<", function() step(-1); ns.Changed() end)
-  button(parent, 334, y + 4, 24, ">", function() step(1); ns.Changed() end)
-  syncers[#syncers + 1] = function() val:SetText(show()) end
+  local less = button(parent, 172, y + 4, 24, "<", function() step(-1); ns.Changed() end)
+  local more = button(parent, 334, y + 4, 24, ">", function() step(1); ns.Changed() end)
+  syncers[#syncers + 1] = function()
+    val:SetText(show())
+    if not usable then return end
+    local on = usable() and true or false
+    less:SetEnabled(on); more:SetEnabled(on)
+    if on then name:SetTextColor(1, 1, 1); val:SetTextColor(1, 0.82, 0)
+    else name:SetTextColor(0.5, 0.5, 0.5); val:SetTextColor(0.5, 0.5, 0.5) end
+  end
+  return val
 end
 
 function O.Set(key, value, after)
@@ -68,6 +76,7 @@ local function turn(key, list, dir)
 end
 O.Step = {
   size = function(dir) db().size = math.max(10, math.min(40, db().size + dir * 2)) end,
+  diaryTimes = function(dir) db().diaryTimes = math.max(1, math.min(20, db().diaryTimes + dir)) end,
   -- "2 under met", "Same as met", 10, 12 ... 40
   strangerSize = function(dir)
     local size = db().strangerSize
@@ -134,7 +143,10 @@ local function buildMeeting()
   label(p, 16, y, "Already count as met", "GameFontNormal"); y = y - 26
   check(p, y, "Group members", "group"); y = y - 28
   check(p, y, "Guildmates", "guild"); y = y - 28
-  check(p, y, "Friends", "friends")
+  check(p, y, "Friends", "friends"); y = y - 44
+  label(p, 16, y, "By running into them", "GameFontNormal"); y = y - 26
+  check(p, y, "Social Diary: Ask about people you keep running into", "diary", nil, nil, ns.Diary.Here); y = y - 28
+  O.diaryTimes = stepper(p, y, "How many times", function() return tostring(db().diaryTimes) end, O.Step.diaryTimes, ns.Diary.Here)
 end
 
 local function buildNames()
@@ -205,7 +217,8 @@ end
 function O.Describe(r)
   local parts = { ns.People.HOW[r.how] or "met" }
   if r.how == "friend" and r.by then parts[1] = "introduced by " .. r.by end
-  if r.where then parts[#parts + 1] = r.where end
+  if r.how == "diary" and r.times then parts[1] = parts[1] .. (r.times == 1 and " once" or " " .. r.times .. " times")
+  elseif r.where then parts[#parts + 1] = r.where end
   if r.at then parts[#parts + 1] = date("%b %d", r.at) end
   return table.concat(parts, ", ")
 end
