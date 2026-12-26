@@ -18,7 +18,7 @@ local soon
 function ns.Soon()
   if soon or not ns.active then return end
   soon = true
-  C_Timer.After(0.2, function() soon = nil; if ns.active then ns.Changed() end end)
+  C_Timer.After(0.2, ns.Timed("timers", function() soon = nil; if ns.active then ns.Changed() end end))
 end
 
 -- Why it's off right now, or nil
@@ -143,9 +143,10 @@ SlashCmdList.IMMERSIVENAMES = function(msg)
     ns.Options.Set("enabled", msg == "on", ns.Update)
     ns.Print(ns.active and "on." or ns.db.enabled and "waiting: " .. ns.Why() .. "." or "off. Everyone's nameplates are back to how you had them.")
   elseif msg == "report" or msg == "debug" then for _, l in ipairs(ns.ReportLines()) do ns.Print(l) end
+  elseif msg:match("^perf%f[%A]") then ns.StartPerf(tonumber(msg:match("%d+")))
   elseif msg == "bar" and ns.bar and ns.bar.kind then ns.bar.SetShown(not ns.bar.Shown())
   elseif msg == "" and ns.Options.Open() then return
-  else ns.Print("/meet or /meet nickname (your target), /names forget, /names fix, /names on, /names off, /names report, /names bar") end
+  else ns.Print("/meet or /meet nickname (your target), /names forget, /names fix, /names on, /names off, /names report, /names perf [seconds], /names bar") end
 end
 
 local function click(button)

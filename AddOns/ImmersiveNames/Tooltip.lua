@@ -92,7 +92,7 @@ local function watchLines()
   for i = 1, 3 do
     local line = rawget(_G, "GameTooltipTextLeft" .. i)
     for _, how in ipairs({ "SetText", "SetFormattedText" }) do
-      if line and line[how] then hooksecurefunc(line, how, again) end
+      if line and line[how] then hooksecurefunc(line, how, ns.Timed("tooltip", again)) end
     end
   end
   local tt = rawget(_G, "GameTooltip")
@@ -238,7 +238,7 @@ function T.HookTRP()
   local tt, mount, bar = rawget(_G, "TRP3_CharacterTooltip"), rawget(_G, "TRP3_CompanionTooltip"), rawget(_G, "TRP3_TargetFrame")
   if tt and not T.trpHooked then
     T.trpHooked = true
-    hooksecurefunc(tt, "Show", function(self) ns.Try("Total RP's tooltip", trpTooltip, self) end)
+    hooksecurefunc(tt, "Show", ns.Timed("tooltip", function(self) ns.Try("Total RP's tooltip", trpTooltip, self) end))
     if mount then hooksecurefunc(mount, "Show", function(self) ns.Try("Total RP's tooltip", trpMount, self) end) end
   end
   if bar and bar.SetTitleText and not T.barHooked then
@@ -257,7 +257,7 @@ function T.Install()
   local tdp = rawget(_G, "TooltipDataProcessor")
   local kind = Enum and Enum.TooltipDataType and Enum.TooltipDataType.Unit
   if tdp and tdp.AddTooltipPostCall and kind then
-    tdp.AddTooltipPostCall(kind, function(tt) T.Fix(tt) end)
+    tdp.AddTooltipPostCall(kind, ns.Timed("tooltip", function(tt) T.Fix(tt) end))
     ns.Try("the tooltip", watchLines)
     return true
   end

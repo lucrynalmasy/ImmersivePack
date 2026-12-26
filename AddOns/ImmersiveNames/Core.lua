@@ -1,7 +1,7 @@
 -- ImmersiveNames: you don't know anyone's name until you've met them.
 -- Core: sealed-value guards, error reports, saved settings, events.
 local ADDON, ns = ...
-ns.VERSION = "1.5.6"
+ns.VERSION = "1.5.8"
 ns.ADDON = ADDON
 
 ---------------------------------------------------------------------------
@@ -52,6 +52,47 @@ function ns.Ask(f, ...)
   if not ok then ns.Report("a game call", a); return nil end
   return ns.Plain(a), ns.Plain(b), ns.Plain(c)
 end
+
+---------------------------------------------------------------------------
+-- /names perf: our share of the time. Whatever runs often goes through
+-- ns.Timed, which only looks at the clock while a measurement is on.
+---------------------------------------------------------------------------
+local perf          -- { left, elapsed, frames, inside, [part] = ms } while measuring
+local meter = CreateFrame("Frame")
+meter:Hide()
+ns.PERF = { "checks", "put back", "events", "timers", "tooltip" }
+function ns.Timed(part, f)
+  return function(...)
+    if not perf or perf.inside then return f(...) end
+    local clock = debugprofilestop
+    perf.inside = true
+    local started = clock()
+    f(...)
+    perf[part] = (perf[part] or 0) + clock() - started
+    perf.inside = nil
+  end
+end
+function ns.StartPerf(seconds)
+  if not rawget(_G, "debugprofilestop") then ns.Print("this client can't measure time."); return end
+  seconds = math.max(1, math.min(120, seconds or 10))
+  perf = { left = seconds, elapsed = 0, frames = 0 }
+  meter:Show()
+  ns.Print(string.format("measuring for %d s ...", seconds))
+end
+meter:SetScript("OnUpdate", function(_, elapsed)
+  perf.inside = nil        -- an error may have left it set
+  perf.frames, perf.elapsed, perf.left = perf.frames + 1, perf.elapsed + elapsed, perf.left - elapsed
+  if perf.left > 0 then return end
+  local total, line = 0, {}
+  for _, part in ipairs(ns.PERF) do
+    total = total + (perf[part] or 0)
+    line[#line + 1] = string.format("%s %.3f", part, (perf[part] or 0) / perf.frames)
+  end
+  ns.Print(string.format("ms per frame over %d frames: %.3f in all; %s", perf.frames, total / perf.frames, table.concat(line, ", ")))
+  ns.Print(string.format("that is %.2f %% of the time, with %d nameplates looked after", total / (perf.elapsed * 10), ns.Plates.Held()))
+  perf = nil
+  meter:Hide()
+end)
 
 ---------------------------------------------------------------------------
 -- Settings
@@ -171,11 +212,11 @@ function ns.On(event, fn)
   table.insert(handlers[event], fn)
   return true
 end
-ev:SetScript("OnEvent", function(_, event, ...)
+ev:SetScript("OnEvent", ns.Timed("events", function(_, event, ...)
   local list = handlers[event]
   if not list then return end
   for i = 1, #list do
     local ok, err = pcall(list[i], ...)
     if not ok then ns.Report(event, err) end
   end
-end)
+end))

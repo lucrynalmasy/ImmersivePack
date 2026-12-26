@@ -56,13 +56,13 @@ local watching
 local function watch()
   if watching or not looking.mouseover then return end
   watching = true
-  C_Timer.After(0.15, function()
+  C_Timer.After(0.15, ns.Timed("timers", function()
     watching = nil
     local r = looking.mouseover
     if not r then return end
     if not r.unit or ns.Ask(UnitIsUnit, r.unit, "mouseover") ~= true then look("mouseover", find("mouseover")) end
     watch()
-  end)
+  end))
 end
 
 ---------------------------------------------------------------------------

@@ -1,22 +1,32 @@
 -- What hangs over people's heads. Everything on a stranger's nameplate is held
 -- at zero alpha, whoever drew it. Someone you've met gets a floating name of
 -- ours instead. A hurt person's health bar is let back in.
--- Nothing here polls the game: a plate is looked at when it appears, when its
--- own unit changes, and when who you know changes.
+-- A plate is drawn when it appears, when its own unit changes, and when who
+-- you know changes. In between, a hook on what we hide puts it back the moment
+-- anyone shows it. New plates are looked at every frame for half a second, and
+-- all of them a few times a second as a backup, whatever the frame rate.
 local _, ns = ...
 local L = {}
 ns.Plates = L
 
 local records = setmetatable({}, { __mode = "k" })  -- plate -> record, reused with the plate
 local byUnit = {}                                   -- "nameplate7" -> record in use
-local held = {}                                     -- records holding something at zero
+local held = {}                                     -- list of records with something to hold; r.at is their place in it
+local watched = {}                                  -- record -> seconds left of looking every frame
+local WATCH, RATE = 0.5, 5                          -- how long that is, and backup looks a second for each plate
 L.byUnit = byUnit
 
 local function usable(o)
   return o and not (o.IsForbidden and o:IsForbidden())
 end
 local function alphaOf(o) return ns.Plain(o:GetAlpha()) end
-local function setAlpha(o, v) return (ns.Try("a nameplate", o.SetAlpha, o, v)) end
+local busy                                          -- true while we write alpha ourselves
+local function setAlpha(o, v)
+  busy = true
+  local ok = ns.Try("a nameplate", o.SetAlpha, o, v)
+  busy = nil
+  return ok
+end
 
 ---------------------------------------------------------------------------
 -- Is this person hurt? "no", "yes", or "sealed" plus a value the game worked
@@ -50,19 +60,53 @@ local driver = CreateFrame("Frame")
 driver:Hide()
 L.driver = driver
 local function track(r)
-  held[r] = (r.hide or next(r.names)) and true or nil
-  driver:SetShown(next(held) ~= nil)
+  local want = r.unit and (r.hide or r.hurt == "yes" or next(r.names)) and true or false
+  if want and not r.at then
+    held[#held + 1] = r
+    r.at = #held
+  elseif not want and r.at then
+    local last = held[#held]
+    held[r.at], last.at = last, r.at
+    held[#held] = nil
+    r.at = nil
+  end
+  driver:SetShown(#held > 0 or next(watched) ~= nil)
+end
+function L.Held() return #held end
+
+-- One hook per thing we hide, for good: hooks can't be taken off, and plates
+-- are reused. owner says whose it is now.
+local owner = setmetatable({}, { __mode = "k" })
+local hooked = setmetatable({}, { __mode = "k" })
+local putBack
+local onAlpha = ns.Timed("put back", function(o)
+  ns.Try("a nameplate", putBack, owner[o], o)
+end)
+local function shown(o)
+  if not busy and owner[o] then onAlpha(o) end
+end
+local function own(r, o)
+  owner[o] = r
+  if hooked[o] then return end
+  hooked[o] = true
+  ns.Try("a nameplate", hooksecurefunc, o, "SetAlpha", shown)
+  -- the other way the game writes it, for values it won't show addons
+  if o.SetAlphaFromBoolean then ns.Try("a nameplate", hooksecurefunc, o, "SetAlphaFromBoolean", shown) end
 end
 
 -- The game pools its unit frames, and Threat Plates moves labels between
 -- plates, so anything that left this plate is handed back, not held.
 local function gather(r, all)
   local c, g, frame = r.plate:GetNumChildren(), r.plate:GetNumRegions(), r.plate.UnitFrame
-  if not all and r.c == c and r.g == g and r.frame == frame then return end
+  local same = r.c == c and r.g == g and r.frame == frame
+  if same and not all then return false end
   r.c, r.g, r.frame = c, g, frame
   for o, part in pairs(r.parts) do
     if not usable(o) or o:GetParent() ~= r.plate then
-      if part.on and usable(o) then setAlpha(o, part.alpha) end
+      if part.on and owner[o] == r then
+        owner[o] = nil
+        if usable(o) then setAlpha(o, part.alpha) end
+      end
       r.parts[o] = nil
     end
   end
@@ -74,18 +118,52 @@ local function gather(r, all)
   end
   add(r.plate:GetChildren())
   add(r.plate:GetRegions())
+  return not same
 end
 
-local function hold(r)
-  for o, part in pairs(r.parts) do
-    if usable(o) then
-      local a = alphaOf(o)
-      if not part.on then part.on, part.alpha = true, a or 1
-      elseif a and a ~= 0 then part.alpha = a end
-      if r.hide == "sealed" and part.alpha ~= 0 then setAlpha(o, r.value)
-      elseif a ~= 0 then setAlpha(o, 0) end
+-- True when it had been shown since we last looked.
+local function holdOne(r, o, part)
+  local a, stray = alphaOf(o), false
+  if not part.on then
+    -- still held for the plate it just came from: what it had there is what counts
+    local from = owner[o]
+    if from and from ~= r then
+      local old = from.parts[o]
+      if old and old.on then a = old.alpha; from.parts[o] = nil
+      elseif from.names[o] then a = from.names[o]; from.names[o] = nil end
+      if a then setAlpha(o, a) end
     end
+    part.on, part.alpha = true, a or 1
+    own(r, o)
+  elseif a and a ~= 0 then part.alpha, stray = a, true end
+  if r.hide == "sealed" and part.alpha ~= 0 then setAlpha(o, r.value)
+  elseif a ~= 0 then setAlpha(o, 0) end
+  return stray and r.hide == "all"
+end
+local function hold(r)
+  local stray = false
+  for o, part in pairs(r.parts) do
+    if r.names[o] == nil and usable(o) and holdOne(r, o, part) then stray = true end
   end
+  return stray
+end
+local function holdName(r, o)
+  local a = alphaOf(o)
+  if a == 0 then return false end
+  if a then r.names[o] = a end
+  setAlpha(o, 0)
+  return a ~= nil
+end
+function putBack(r, o)
+  if not r.unit or not usable(o) then return end
+  if r.names[o] ~= nil then holdName(r, o); return end
+  local part = r.parts[o]
+  if not (r.hide and part and part.on) then return end
+  if o:GetParent() ~= r.plate then      -- it moved to another plate: not ours to hide any more
+    r.parts[o], owner[o] = nil, nil
+    return
+  end
+  holdOne(r, o, part)
 end
 local function letGo(r)
   for o, part in pairs(r.parts) do
@@ -93,7 +171,10 @@ local function letGo(r)
       local a = part.alpha
       -- caught mid fade-in: 0 would leave the plate invisible for good
       if a == 0 and o == r.plate.UnitFrame then a = 1 end
-      if setAlpha(o, a) then part.on = nil end
+      if setAlpha(o, a) then
+        part.on = nil
+        if r.names[o] == nil and owner[o] == r then owner[o] = nil end
+      end
     end
   end
 end
@@ -104,60 +185,98 @@ local function hideName(r, o)
   if r.names[o] ~= nil or not usable(o) then return end
   local a = alphaOf(o)
   r.names[o] = (a and a ~= 0) and a or 1
+  own(r, o)
   setAlpha(o, 0)
 end
 local function giveNamesBack(r)
   for o, a in pairs(r.names) do
-    if not usable(o) or setAlpha(o, a) then r.names[o] = nil end
+    if not usable(o) or setAlpha(o, a) then
+      r.names[o] = nil
+      if owner[o] == r and not (r.parts[o] and r.parts[o].on) then owner[o] = nil end
+    end
   end
+end
+-- Runs every frame on a new plate, so it makes no tables or strings unless
+-- something changed.
+local walk
+local function lines(r, wanted, ...)
+  for i = 1, select("#", ...) do
+    local region = select(i, ...)
+    if r.names[region] == nil and usable(region) and region.GetText then
+      local text = ns.Plain(region:GetText())
+      if type(text) == "string" then
+        if text:find("|", 1, true) then text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") end
+        if wanted[text] then hideName(r, region) end
+      end
+    end
+  end
+end
+local function children(r, wanted, depth, ...)
+  for i = 1, select("#", ...) do
+    local child = select(i, ...)
+    if child ~= r.overlay then walk(r, wanted, child, depth) end
+  end
+end
+function walk(r, wanted, o, depth)
+  if not usable(o) then return end
+  lines(r, wanted, o:GetRegions())
+  if depth > 0 then children(r, wanted, depth - 1, o:GetChildren()) end
 end
 local function hideNames(r, unit)
   local frame = r.plate.UnitFrame
   if usable(frame) and frame.name then hideName(r, frame.name) end
-  local wanted, any = {}, false
   local first, last = ns.People.Names(unit)
-  if first then
-    wanted[first], any = true, true
-    if last then wanted[first .. " " .. last], wanted[first .. "-" .. last] = true, true end
-  end
   local guild = ns.Ask(GetGuildInfo, unit)
-  if type(guild) == "string" and guild ~= "" then wanted[guild], wanted["<" .. guild .. ">"], any = true, true, true end
-  if not any then return end
-  local function walk(o, depth)
-    if not usable(o) then return end
-    for _, region in ipairs({ o:GetRegions() }) do
-      if usable(region) and region.GetText then
-        local text = ns.Plain(region:GetText())
-        if type(text) == "string" and wanted[(text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))] then hideName(r, region) end
-      end
+  if type(guild) ~= "string" or guild == "" then guild = nil end
+  if not first and not guild then return end
+  if not r.wanted or r.first ~= first or r.last ~= last or r.guildName ~= guild then
+    local wanted = {}
+    if first then
+      wanted[first] = true
+      if last then wanted[first .. " " .. last], wanted[first .. "-" .. last] = true, true end
     end
-    if depth == 0 then return end
-    for _, child in ipairs({ o:GetChildren() }) do
-      if child ~= r.overlay then walk(child, depth - 1) end
-    end
+    if guild then wanted[guild], wanted["<" .. guild .. ">"] = true, true end
+    r.wanted, r.first, r.last, r.guildName = wanted, first, last, guild
   end
-  walk(r.plate, 4)
+  walk(r, r.wanted, r.plate, 4)
 end
 
--- The game and other addons write alpha too. Runs only while something is
--- hidden, and writes only what changed.
-driver:SetScript("OnUpdate", function()
-  for r in pairs(held) do
-    if not usable(r.plate) then held[r] = nil
-    else
-      if r.hide then gather(r); hold(r) end      -- gather: Threat Plates adds its bar a moment late
-      for o in pairs(r.names) do
-        if usable(o) then
-          local a = alphaOf(o)
-          if a ~= 0 then
-            if a then r.names[o] = a end
-            setAlpha(o, 0)
-          end
-        end
-      end
-    end
+-- One look at a plate: parts that came or went, and anything showing again
+-- without our hook hearing of it. True when there was something.
+local function look(r, names)
+  if not usable(r.plate) then
+    watched[r], r.hide, r.hurt, r.names = nil, nil, nil, {}
+    track(r)
+    return false
   end
-end)
+  local found = gather(r)
+  if r.hide and hold(r) then found = true end
+  for o in pairs(r.names) do
+    if usable(o) and holdName(r, o) then found = true end
+  end
+  if (names or found) and r.hurt and r.hurt ~= "no" then hideNames(r, r.unit) end
+  return found
+end
+local function watch(r) watched[r] = WATCH; driver:Show() end
+
+local due, turn = 0, 0
+driver:SetScript("OnUpdate", ns.Timed("checks", function(_, elapsed)
+  for r, left in pairs(watched) do       -- Threat Plates adds its bar a moment late
+    watched[r] = left > elapsed and left - elapsed or nil
+    ns.Try("a nameplate", look, r, true)
+  end
+  -- The backup, one plate after another. Something got past the hook? Then
+  -- that plate is looked at every frame again for a while.
+  due = math.min(due + elapsed * RATE * #held, #held)
+  while due >= 1 and #held > 0 do
+    due = due - 1
+    turn = turn % #held + 1
+    local r = held[turn]
+    local ok, found = ns.Try("a nameplate", look, r)
+    if ok and found and r.unit then watch(r) end
+  end
+  if #held == 0 and next(watched) == nil then driver:Hide() end
+end))
 
 ---------------------------------------------------------------------------
 -- Our floating name
@@ -213,6 +332,7 @@ local function clear(r)
   r.hide, r.value = nil, nil
   letGo(r)
   giveNamesBack(r)
+  watched[r] = nil
   track(r)
 end
 
@@ -268,19 +388,23 @@ local function safePaint(r)
   if r.unit and not ns.Try("drawing a nameplate", paint, r) then clear(r) end
 end
 
-L.Draw = safePaint
+-- You looked at them, or stopped: other nameplate addons redraw theirs now too.
+function L.Draw(r)
+  safePaint(r)
+  if r.at then watch(r) end
+end
 
-local function onUnitEvent(self, event)
+local onUnitEvent = ns.Timed("events", function(self, event)
   local r = self.record
   if not r.unit then return end
   if event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" then
     if not r.hurt or r.who == "pet" or not ns.db.hurtBars then return end
     local hurt, value = L.Hurt(r.unit)
-    if hurt == "sealed" and r.hurt == "sealed" then r.value = value; return end
+    if hurt == "sealed" and r.hurt == "sealed" then r.value = value; hold(r); return end
     if hurt == r.hurt then return end
   end
   safePaint(r)
-end
+end)
 
 local UNIT_EVENTS = { "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_NAME_UPDATE", "UNIT_FACTION" }
 function L.Added(unit)
@@ -314,6 +438,7 @@ function L.Added(unit)
   ns.Glance.Arrived(r)
   for _, e in ipairs(UNIT_EVENTS) do r.overlay:RegisterUnitEvent(e, unit) end
   safePaint(r)
+  if r.at then watch(r) end
   L.Later()
 end
 function L.Removed(unit)
@@ -335,13 +460,13 @@ local later
 function L.Later()
   if later then return end
   later = true
-  C_Timer.After(0.1, function()
+  C_Timer.After(0.1, ns.Timed("timers", function()
     later = nil
     if not ns.active then return end
     for _, r in pairs(byUnit) do
       if r.hurt and r.hurt ~= "no" then safePaint(r) end
     end
-  end)
+  end))
 end
 
 -- Plates already up when we start. The game's own list can come back empty on
