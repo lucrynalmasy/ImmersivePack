@@ -684,7 +684,7 @@ function M.placeDial()
     if not dial then return end
     local db = M.db()
     dial:SetShown(db.dial and true or false)
-    if not db.dial then return end
+    if not db.dial then return M.placeQueueEye() end
     local size = buttonSize()
     local width, height = M.window:GetWidth(), M.window:GetHeight()
     local spot = type(db.dialSpot) == "table" and tonumber(db.dialSpot.x) and tonumber(db.dialSpot.y) and db.dialSpot
@@ -701,6 +701,7 @@ function M.placeDial()
         x - (spot.right and 1 or -1) * width / 2, y - (spot.top and 1 or -1) * height / 2)
     fitArt(dial, size / 26)
     paint(dial)
+    M.placeQueueEye()   -- it keeps clear of the dial
 end
 
 local function moveDial()
@@ -725,6 +726,95 @@ local function buildDial()
     end
     M.dial = dial
     M.placeDial()
+end
+
+-- ---- the group finder's eye -----------------------------------------------------------------------------------------
+-- The game hangs its group finder button (QueueStatusButton) 68 units down and left of its minimap's centre, the rim of
+-- its own round map: on this map that is in the middle of the land (LUCRYN's screenshot, 2026-12-26). It goes to the
+-- bottom left corner instead, over the land on every zoom. Only its anchor and its layer are touched; clicks, menu and
+-- tooltip stay the game's. Moved in Edit Mode, or by another addon, it is theirs: only the game's own spot is replaced.
+local EYE_IN = 16    -- from the map's edges to the eye, as the dial: clear of the resize grip
+local EYE_GAP = 6    -- between the eye and the dial
+local eye, eyeKey, eyeLate
+local eyeHome        -- the game's own anchor and layer, for when the setting goes off
+
+local function eyeIsOurs()
+    local _, relative = eye:GetPoint(1)
+    if relative ~= Minimap and relative ~= M.window then return false end
+    return not eye.IsInDefaultPosition or eye:IsInDefaultPosition() ~= false
+end
+
+-- Edit Mode wraps SetPoint and ClearAllPoints with its own bookkeeping; the plain ones leave that alone.
+local function hangEye(...)
+    (eye.ClearAllPointsBase or eye.ClearAllPoints)(eye)
+    ;(eye.SetPointBase or eye.SetPoint)(eye, ...)
+end
+
+function M.placeQueueEye()
+    if not eye then return end
+    if eye:IsProtected() and InCombatLockdown() then eyeLate = true return end
+    eyeLate = nil
+    if not eyeIsOurs() then
+        if eyeKey then   -- Edit Mode took it: its layer goes back to the game's
+            eyeKey = nil
+            eye:SetFrameStrata(eyeHome.strata)
+            eye:SetFrameLevel(eyeHome.level)
+        end
+        return
+    end
+    if not M.db().queueCorner then
+        if eyeKey then
+            eyeKey = nil
+            hangEye(unpack(eyeHome.point))
+            eye:SetFrameStrata(eyeHome.strata)
+            eye:SetFrameLevel(eyeHome.level)
+        end
+        return
+    end
+    local k = eye:GetEffectiveScale() / M.window:GetEffectiveScale()   -- the eye has a size of its own in Edit Mode
+    local half = eye:GetWidth() * k / 2
+    local width, height = M.window:GetWidth(), M.window:GetHeight()
+    local radius = M.cornerRadius()
+    local x, y = M.dialInside(half + EYE_IN - width / 2, half + EYE_IN - height / 2, width, height, radius, half + 2)
+    if dial and dial:IsShown() then
+        local mx, my = M.window:GetCenter()
+        local dx, dy = dial:GetCenter()
+        local apart = half + dial:GetWidth() / 2 + EYE_GAP
+        if dx and mx and (dx - mx - x) ^ 2 + (dy - my - y) ^ 2 < apart * apart then   -- both are discs
+            dx, dy = dx - mx, dy - my
+            x = dx + math.sqrt(math.max(0, apart * apart - (dy - y) ^ 2))   -- beside it, toward the middle
+            x, y = M.dialInside(x, y, width, height, radius, half + 2)
+        end
+    end
+    local key = string.format("%.2f:%.2f:%.3f", x + width / 2, y + height / 2, k)
+    if key == eyeKey then return end
+    eyeKey = key
+    hangEye("CENTER", M.window, "BOTTOMLEFT", (x + width / 2) / k, (y + height / 2) / k)
+    eye:SetFrameStrata(chrome:GetFrameStrata())   -- on the far zoom the land lies over the game's own layer
+    eye:SetFrameLevel(chrome:GetFrameLevel() + 9)
+end
+
+-- What had to wait for the end of a fight.
+function M.queueEyeAfterFight()
+    if eyeLate then M.placeQueueEye() end
+end
+
+local function takeEye()
+    eye = QueueStatusButton
+    if type(eye) ~= "table" or not eye.GetPoint then eye = nil return end
+    eyeHome = { strata = eye:GetFrameStrata(), level = eye:GetFrameLevel(), point = { "CENTER", Minimap, "CENTER", -68, -68 } }
+    local function note(point, relative, relativePoint, x, y)
+        if relative == "Minimap" then relative = Minimap end
+        if relative == Minimap then eyeHome.point = { point, relative, relativePoint, x, y } end
+        return relative
+    end
+    note(eye:GetPoint(1))
+    -- Edit Mode puts it back with every layout and size change.
+    hooksecurefunc(eye, "SetPoint", function(_, ...)
+        local relative = note(...)
+        if relative == Minimap or relative == M.window then eyeKey = eyeKey and "" end
+        M.placeQueueEye()
+    end)
 end
 
 -- ---- building -------------------------------------------------------------------------------------------------------
@@ -834,6 +924,7 @@ function M.buildChrome()
     M.cursorBadge = cursorBadge
 
     buildButtons()
+    takeEye()
     buildDial()
     M.rimButtons = buttons
     M.layoutChrome(true)

@@ -34,6 +34,7 @@ local APPLY = {
     calendar = function() M.applyGameParts() M.updateTexts() end,
     mail = function() M.applyGameParts() M.updateTexts() end,
     dial = function() M.placeDial() end,
+    queueCorner = function() M.placeQueueEye() end,
     clock12 = function() M.updateTexts() end,
     stripFrame = function() M.applyStripShape() end,
     easterEggs = function() if M.placeLights then M.placeLights() end end,
@@ -420,6 +421,9 @@ function build.map(page)
         "Over the map, the zone coordinates of the spot under the mouse.")
     _, y = check(page, y, "dial", "Day and night dial",
         "A gold sun by day and a moon by night, on the map. Drag it anywhere inside the frame; it keeps to its corner when the map grows or changes size. It is as big as the round buttons.")
+    _, y = check(page, y, "queueCorner", "Group finder in the corner",
+        "The eye that shows while you look for a group sits in the map's bottom left corner. Off: the game's own spot, on the land. If you moved it in Edit Mode, it stays where you put it.",
+        nil, true)
     _, y = dropRow(page, y, "Sun and moon", "dialStyle", DIAL_STYLES,
         "How the day and night dial is drawn: filled with gold, or thin gold lines like the calendar and the pin.")
     _, y = check(page, y, "easterEggs", "Seasonal surprises",
@@ -1113,6 +1117,7 @@ events:SetScript("OnEvent", function(_, event, addon)
         M.refreshPlace(true)
     elseif event == "PLAYER_REGEN_ENABLED" then
         M.applyPlace()   -- what had to wait for the end of the fight: the cluster's place, the minimap's parent
+        M.queueEyeAfterFight()
     elseif event == "MINIMAP_UPDATE_ZOOM" then
         M.onZoomChanged()
     elseif event == "PLAYER_LOGOUT" then

@@ -3,7 +3,7 @@
 ## Notes: A wide gold-framed minimap that goes anywhere on the screen, with the game's own nodes, quests and dots, more land at the sides and a far zoom.
 ## Author: LUCRYN
 ## Group: Immersive
-## Version: 1.2.2
+## Version: 1.2.3
 ## X-Credits: TomLabs (ForeverMinimap, GPL-3.0), Edward and the OpenMap contributors (OpenMiniMap art, MIT)
 ## OptionalDeps: ForeverCurios, ForeverGather, ForeverMinimap_HD, Polestar, ForeverMinimap, OpenMiniMap, Questie, TomTom
 ## SavedVariables: ImmersiveMapDB

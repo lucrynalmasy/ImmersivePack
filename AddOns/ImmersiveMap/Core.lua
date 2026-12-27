@@ -37,6 +37,7 @@ local DEFAULTS = { size = M.WIDE_SIZE, shape = "wide", autoZoom = 30, homeZoom =
     partyGlow = true, rimParty = true,
     dial = false,                    -- a gold sun or moon on the map (Chrome.lua); dialSpot = where it was dragged
     dialStyle = "solid",             -- its icon: "solid" gold or "line"
+    queueCorner = true,              -- the group finder's eye in the map's bottom left corner (Chrome.lua)
     easterEggs = false,              -- seasonal surprises, such as Christmas lights in December; off until turned on (ADR 0239)
     lightsStyle = "blink",           -- the Christmas lights blink, or "breathe" slowly together (ADR 0251)
     lightsHintDone = false,          -- the bulb on the corner that offers the lights has been used or hidden (ADR 0251)

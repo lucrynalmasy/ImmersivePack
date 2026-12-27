@@ -18,6 +18,9 @@ Vibecoded by LUCRYN.
 
 Built from ForeverMinimap by TomLabs (GPL-3.0), with OpenMiniMap's frame art by Edward and the OpenMap contributors (MIT). See NOTICE.md.
 
+## New in 1.2.3
+The group finder's eye, the one that shows while you look for a group, sits in the map's bottom left corner. The game hangs it near the middle of its own small map, which on this wide one was on the land. It stays on top of the land on the far zoom too, where it used to be covered, and it makes room for the day and night dial if that is in the same corner. Its clicks, menu and tooltip are the game's. "Group finder in the corner" on the Map page turns it off; moved in Edit Mode, it stays where you put it.
+
 ## New in 1.2.2
 Your party's and raid's dots follow the map's size: small on a small map, bigger on a big one, also while it grows under the mouse. "Party dot size" on the "Size and opacity" page makes them smaller or bigger on top of that, from 40 % to 150 %. The other icons keep their size.
 
