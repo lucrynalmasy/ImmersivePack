@@ -5,8 +5,8 @@ local Debug = PKG.Debug
 
 -- global API for this addon
 IMMERSIVEQUEST_ADDON = {}
-IMMERSIVEQUEST_ADDON.VERSION_STRING = "ImmersiveQuest 1.6.5"
-IMMERSIVEQUEST_ADDON.VERSION = "1.6.5"
+IMMERSIVEQUEST_ADDON.VERSION_STRING = "ImmersiveQuest 1.6.10"
+IMMERSIVEQUEST_ADDON.VERSION = "1.6.10"
 
 -- setup slash commands
 _G["SLASH_IMMERSIVEQUEST1"] = "/iq"
@@ -71,6 +71,17 @@ SlashCmdList["IMMERSIVEQUEST"] = function(msg)
         IMMERSIONQUEST_DB.ReadKit = nextv
         DEFAULT_CHAT_FRAME:AddMessage("ImmersiveQuest: reading scroll " ..
             (nextv == "off" and "off" or ("kit " .. nextv)) .. ". Shows on the next quest you read.")
+    elseif cmd == "errors" then
+        local list = type(IMMERSIONQUEST_DB) == "table" and IMMERSIONQUEST_DB.QuestErrors
+        if type(list) ~= "table" or #list == 0 then
+            DEFAULT_CHAT_FRAME:AddMessage("ImmersiveQuest: no quest errors written down.")
+        else
+            for _, r in ipairs(list) do
+                DEFAULT_CHAT_FRAME:AddMessage("ImmersiveQuest: " .. tostring(r.when or "") .. " " .. PKG.QuestErrorLine(r))
+            end
+        end
+    elseif cmd == "size" then
+        ImmersiveQuestFrame:SizeCommand(args)
     elseif cmd == "pose" then
         ImmersiveQuestFrame:PoseCommand(args)
     elseif cmd == "model" then

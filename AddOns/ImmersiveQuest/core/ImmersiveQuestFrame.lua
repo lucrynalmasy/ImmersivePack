@@ -305,7 +305,69 @@ function ImmersiveQuest:ModelReport()
     DEFAULT_CHAT_FRAME:AddMessage(("ImmersiveQuest NPC model: id=%s pose=%s loaded=%s file=%s sleepAnim=%s sitAnim=%s"):format(
         v(PKG.NpcID() or gm.creature_id), v(gm.pose or "stand"), v(gm.is_loaded), v(gm.GetModelFileID and gm:GetModelFileID()),
         v(gm.HasAnimation and gm:HasAnimation(100)), v(gm.HasAnimation and gm:HasAnimation(97))))
+    local b, s = gm.base, gm.size
+    if b and s then
+        local race = UnitRace and select(2, UnitRace("player"))
+        DEFAULT_CHAT_FRAME:AddMessage(("ImmersiveQuest NPC size: id=%s file=%s normalScale=%s x=%s z=%s size=%s%% right=%s up=%s scale=%s you=%s"):format(
+            v(gm.creature_id), v(gm.GetModelFileID and gm:GetModelFileID()), v(b.sf), v(b.x), v(b.z),
+            v(s.pct), v(s.x), v(s.z), v(gm.GetModelScale and gm:GetModelScale()), PKG.Hidden(race) and "hidden" or v(race)))
+    end
     return msg
+end
+
+-- /iq size: make the NPC you're talking to bigger or smaller, and move them (1.6.8).
+local SIZE_HELP = "/iq size 130 (percent, 30 to 300), /iq size 130 20 -10 (also right and up), /iq size reset, /iq size reset all."
+
+function ImmersiveQuest:SizeCommand(args)
+    local function say(m, short)
+        DEFAULT_CHAT_FRAME:AddMessage("ImmersiveQuest: " .. m)
+        if short and self:IsShown() and UIErrorsFrame then
+            UIErrorsFrame:AddMessage(short, 1, 0.82, 0) -- full screen covers the chat
+        end
+    end
+    args = strtrim and strtrim((args or ""):lower()) or (args or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+    if type(IMMERSIONQUEST_CHAR_DB) ~= "table" then
+        IMMERSIONQUEST_CHAR_DB = { ["SettingVer"] = 1 }
+    end
+    local db = IMMERSIONQUEST_CHAR_DB
+    local gm = self.container.giverModel
+    if args:match("^reset%s+all$") then
+        db.NpcSize = nil
+        gm:ApplySize()
+        say("every NPC is back to normal size on this character.", "Every NPC: normal size")
+        return
+    end
+    if not self:IsShown() then
+        say("talk to an NPC first. " .. SIZE_HELP)
+        return
+    end
+    local id = gm.creature_id
+    if PKG.Hidden(id) or type(id) ~= "number" or id == 0 then
+        say("there's no NPC here, or the game hides who it is, so a size can't be saved.", "No NPC to size here")
+        return
+    end
+    local now = PKG.NpcSize(id)
+    local pct, x, z = args:match("^(%d+%.?%d*)%%?%s+(%-?%d+%.?%d*)%s+(%-?%d+%.?%d*)$")
+    pct = tonumber(pct or args:match("^(%d+%.?%d*)%%?$"))
+    x, z = tonumber(x), tonumber(z)
+    local far = PKG.SIZE_NUDGE
+    local usual = PKG.DefaultSize(id)
+    if args == "reset" then
+        now = usual
+    elseif pct and pct >= PKG.SIZE_MIN and pct <= PKG.SIZE_MAX and math.abs(x or 0) <= far and math.abs(z or 0) <= far then
+        now = { pct = pct, x = x or now.x, z = z or now.z } -- without a place, the old one stays
+    else
+        say(("NPC %d is at %s%%, right %s, up %s, on this character. %s"):format(id, now.pct, now.x, now.z, SIZE_HELP),
+            args ~= "" and "/iq size 30 to 300, or reset" or ("%s%%, right %s, up %s"):format(now.pct, now.x, now.z))
+        return
+    end
+    if type(db.NpcSize) ~= "table" then
+        db.NpcSize = {}
+    end
+    db.NpcSize[id] = (now.pct ~= usual.pct or now.x ~= 0 or now.z ~= 0) and now or nil
+    gm:ApplySize()
+    local text = ("%s%%, right %s, up %s"):format(now.pct, now.x, now.z)
+    say(("NPC %d is now at %s, saved for this character."):format(id, text), text)
 end
 
 -- /iq pose sleep, wounded, sit, kneel, stand or auto: how the NPC you're talking to is shown,
@@ -888,13 +950,24 @@ function ImmersiveQuest:setupModels(unit, npc_name, is_self, is_dead, PC_kit)
     elseif is_self then
         -- typical for auto-accepted quests, story pushes, etc.; have the player read a scroll
         self:startReading()
-    elseif is_dead then
+    elseif is_dead and not self.shared then
         -- quest giver is a dead NPC; have the player kneel
         pm:SetAction("kneel")
     else
         -- attempt to set the questnpc unit, check for success
-        self:poseNpc()
-        local did_set_unit = gm:SetQuestUnit()
+        local did_set_unit
+        if self.shared then
+            -- 1.6.10 (LUCRYN): whoever shares it stands there and gives it. The quest's stage
+            -- directions are about its NPC, not them. Too far off to draw: the parchment.
+            if gm.SetPose then
+                gm:SetPose(nil)
+            end
+            local seen = not UnitIsVisible or UnitIsVisible(unit)
+            did_set_unit = (PKG.Hidden(seen) or seen) and gm:SetQuestUnit() or false
+        else
+            self:poseNpc()
+            did_set_unit = gm:SetQuestUnit()
+        end
         Debug("attempted set unit:", did_set_unit)
         self.walkable = did_set_unit and true or false
         if did_set_unit and PKG.Settings.Get("IdleGestures") ~= false then
@@ -931,6 +1004,7 @@ end
 
 function ImmersiveQuest:clearQuestReq()
     self.questState = "NONE"
+    self.shared = false
     self.was_showing = false
     self.quest_id = nil
     self.quest_idx = nil
@@ -961,8 +1035,9 @@ end
 --   * the talk is over (Blizzard's frames, which stay "shown" under ours while a talk is
 --     live, have both closed),
 --   * you walked off (more than GUARD_RANGE yards from where the window opened, or from
---     the NPC when the game tells us where it is),
---   * you died, or a turn-in has waited GUARD_STUCK seconds without a turn-in page.
+--     the NPC when the game tells us where it is). Not for a quest a player shares with you
+--     (1.6.10): everyone keeps moving, and closing it told them you said no,
+--   * you died during the talk (a ghost at a Spirit Healer already was: 1.6.7), or a turn-in has waited GUARD_STUCK seconds without a turn-in page.
 -- Closing hands Blizzard's frames back and, if the talk is still open, closes it.
 local GUARD_EVERY = 0.5
 local GUARD_GRACE = 1.5 -- seconds after opening before the checks count
@@ -1012,6 +1087,10 @@ function ImmersiveQuest:forceClose(why, noApi)
     self:HandOff(why)
 end
 
+local function playerDead()
+    return UnitIsDeadOrGhost and UnitIsDeadOrGhost("player") and true or false
+end
+
 function ImmersiveQuest:guardTick(token)
     if self.guardToken ~= token or not self:IsShown() then
         return -- hidden, or a newer chain took over (OnShow starts a fresh one)
@@ -1020,12 +1099,20 @@ function ImmersiveQuest:guardTick(token)
     if pm and pm.Reassert then
         PKG.Try("checking your character's size", pm.Reassert, pm)
     end
+    local gm = self.container and self.container.giverModel
+    if gm and gm.Reassert then
+        PKG.Try("checking the NPC's size", gm.Reassert, gm)
+    end
     if PKG.Settings.Get("LockFrame") and self:placeDrifted() then
         self:applyPlace() -- something else changed our size or place: put it back
     end
     local now = GetTime()
     local why, noApi
-    if UnitIsDeadOrGhost and UnitIsDeadOrGhost("player") then
+    local dead = playerDead()
+    if not dead then
+        self.openDead = false -- back to life: dying from here on counts again
+    end
+    if dead and not self.openDead then
         why = "dead"
     elseif self.questState == "COMPLETING" and now - (self.completingAt or now) > GUARD_STUCK then
         why, noApi = "turn-in never finished", true
@@ -1040,7 +1127,7 @@ function ImmersiveQuest:guardTick(token)
                 why, noApi = "talk ended", true
             end
         end
-        if not why and self.openY then
+        if not why and self.openY and not self.shared then
             local y, x = unitPos("player")
             if y and (y - self.openY) ^ 2 + (x - self.openX) ^ 2 > GUARD_RANGE ^ 2 then
                 why = "walked away"
@@ -1064,6 +1151,7 @@ function ImmersiveQuest:guardStart(fresh)
     local token = self.guardToken
     if fresh or not self.guardOpenedAt then
         self.guardOpenedAt = GetTime()
+        self.openDead = playerDead() -- a ghost can talk to a Spirit Healer
         self.aliveSeen = false
         self.deadTicks = 0
         self.openY, self.openX = unitPos("player")
@@ -1104,6 +1192,8 @@ end
 
 function ImmersiveQuest:OnHide()
     self:walkStop()
+    self:unlock()
+    self:moneyHide()
     self.guardToken = (self.guardToken or 0) + 1
     if _G.ImmersiveQuestDebugFrame then
         _G.ImmersiveQuestDebugFrame:Hide()
@@ -1296,6 +1386,8 @@ end
 function ImmersiveQuest:HandOff(why)
     Debug("hand off -", why)
     self:cancelClose()
+    self:unlock()
+    self:moneyHide()
     self.questState = nil
     self.choices = nil
     Dialogue.HideList(self.container.choices)
@@ -1366,6 +1458,7 @@ function ImmersiveQuest:evQuestDetail(questStartItemID)
         self.questStringInt = 0
         self.container.cancelButton:SetText(CANCEL)
     end
+    self.shared = PKG.IsShared()
     self.container.cancelButton:SetShown(not QuestFrame.autoQuest)
     self.quest_id = GetQuestID()
     self.quest_idx = getQuestIndex(self.quest_id)
@@ -1391,6 +1484,7 @@ function ImmersiveQuest:evQuestComplete()
     self.container.cancelButton:SetText(CANCEL)
     self.container.cancelButton:SetShown(not QuestFrame.autoQuest)
     self.questState = "COMPLETE"
+    self.rewardPage = (self.rewardPage or 0) + 1
     self.quest_id = GetQuestID()
     self.quest_idx = getQuestIndex(self.quest_id)
     Debug("complete - questID:", self.quest_id, "| index:", self.quest_idx, "| auto:", QuestFrame.autoQuest)
@@ -1485,8 +1579,93 @@ function ImmersiveQuest:PickChoice(i)
     if not c then
         return false
     end
+    -- 1.6.6: one quest pick at a time, until the game answers. Goodbye always works.
+    if self.lockKind and c.kind ~= "goodbye" then
+        return false
+    end
     PlaySound(SOUNDKIT and SOUNDKIT.IG_QUEST_LIST_SELECT or 875)
+    if c.kind == "active" or c.kind == "available" then
+        self:lock("pick")
+        self:noteAction("the quest (" .. c.kind .. ")", { quest = c.questID, name = c.title })
+    end
     return Dialogue.Pick(self.source, c)
+end
+
+-- 1.6.6: after a quest pick or Complete, more presses do nothing until the game answers
+-- (the next quest or gossip page), the window closes, or LOCK_TIME passes.
+local LOCK_TIME = 2
+
+function ImmersiveQuest:lock(kind)
+    self.lockToken = (self.lockToken or 0) + 1
+    self.lockKind = kind
+    local token = self.lockToken
+    C_Timer.After(LOCK_TIME, function()
+        if self.lockToken == token and self.lockKind then
+            self:unlock()
+            self:refreshRewards() -- updates waited while we did
+        end
+    end)
+end
+
+function ImmersiveQuest:unlock()
+    self.lockToken = (self.lockToken or 0) + 1
+    self.lockKind = nil
+end
+
+-- What we're about to do, for the error log in core/debug.lua.
+function ImmersiveQuest:actionInfo(pressed, more)
+    local d = self.rewardData
+    local info = {
+        pressed = pressed,
+        state = self.questState,
+        quest = self.quest_id,
+        npc = UnitName(PKG.NpcUnit()),
+        saved = d and #d.choices or nil,
+    }
+    if self.questState ~= "GOSSIP" then
+        info.name = GetTitleText()
+    end
+    for k, v in pairs(more or {}) do
+        info[k] = v
+    end
+    return info
+end
+
+function ImmersiveQuest:noteAction(pressed, more)
+    PKG.QuestAction(self:actionInfo(pressed, more))
+end
+
+-- Read the rewards again (1.6.6: Blizzard's window does this too). Never moves the page.
+function ImmersiveQuest:refreshRewards()
+    local old = self.rewardData
+    if not old or self.lockKind == "complete" or (self.questState ~= "OFFER" and self.questState ~= "COMPLETE") then
+        return false
+    end
+    local new = Rewards.Gather(self.questState)
+    if (new.unknown and not old.unknown) or Rewards.Signature(new) == Rewards.Signature(old) then
+        return false
+    end
+    self.rewardData = new
+    if Rewards.Update(self.container.rewards, new) then
+        self:moneyHide()
+    end
+    return true
+end
+
+-- The game got more item info. It comes in bursts, so once per frame is enough.
+function ImmersiveQuest:evQuestItemUpdate()
+    if self.refreshPending or not self.rewardData
+        or (self.questState ~= "OFFER" and self.questState ~= "COMPLETE") then
+        return
+    end
+    self.refreshPending = true
+    local data = self.rewardData
+    C_Timer.After(0, function()
+        self.refreshPending = nil
+        if self.rewardData == data then -- still the same page
+            self:refreshRewards()
+        end
+    end)
 end
 
 local function acceptQuest(self)
@@ -1506,6 +1685,7 @@ local function acceptQuest(self)
 end
 
 local function turnInQuest(self)
+    self:noteAction("Continue")
     self.questState = "COMPLETING"
     self.completingAt = GetTime()
     self:clearDialog()
@@ -1518,28 +1698,170 @@ local function turnInQuest(self)
     self.container.acceptButton:Hide()
     self.container.cancelButton:Hide()
     self.container.playerModel:SetAction("yes")
-    CompleteQuest()
+    PKG.Ours("handing in the quest", CompleteQuest)
+end
+
+local function redText(text)
+    if UIErrorsFrame then
+        UIErrorsFrame:AddMessage(text, 1, 0.1, 0.1)
+    end
+    PlaySound(SOUNDKIT and SOUNDKIT.IG_QUEST_LOG_ABANDON_QUEST or 846)
+end
+
+local function say(text)
+    print("|cffe8be5cImmersiveQuest:|r " .. text)
+end
+
+-- The page says there's nothing to pick, the quest log says there is. Handing it in now
+-- would send "no reward". Ask to talk again; if that page has none either, it's Blizzard's
+-- window's turn, so the quest can never get stuck on us.
+local function rewardsMissing(self, logCount)
+    self.missing = self.missing or {}
+    local id = self.quest_id
+    PKG.QuestNote(self:actionInfo("Complete"), "nothing sent: no rewards on the page, " .. logCount .. " in the quest log")
+    if self.missing[id] and self.missing[id] ~= self.rewardPage then
+        self.missing[id] = nil
+        self:HandOff("rewards missing")
+        say("the rewards still haven't loaded, so this one is in the normal quest window.")
+        return
+    end
+    if not self.missing[id] then
+        say("the rewards haven't loaded yet, so nothing was handed in. Talk to the NPC again.")
+    end
+    self.missing[id] = self.rewardPage
+    redText("The rewards haven't loaded. Talk to the NPC again.")
+end
+
+-- 1.6.6: look at the game again before handing in, never trust only what we saved when the
+-- page opened. Returns the choice to send, or nil when nothing may be sent on this press.
+local function checkedChoice(self)
+    local panel = self.container.rewards
+    local d = panel.data
+    if not d then
+        return nil
+    end
+    local live = Rewards.LiveCount()
+    if live and (d.unknown or live ~= #d.choices) then
+        PKG.QuestNote(self:actionInfo("Complete"), "nothing sent: the rewards changed, showing them again")
+        self:refreshRewards()
+        return nil
+    end
+    if not live and d.unknown then
+        self:HandOff("hidden value") -- we never knew if there's a pick to make
+        return nil
+    end
+    local choice = Rewards.Choice(panel)
+    if not choice then
+        -- more than one reward and none picked yet
+        redText(ERR_QUEST_MUST_CHOOSE or "You must choose a reward.")
+        return nil
+    end
+    if choice > 0 and not Rewards.StillThere(d, choice) then
+        self:refreshRewards()
+        return nil
+    end
+    if #d.choices == 0 then
+        local logCount = Rewards.LogCount(self.quest_id)
+        if logCount and logCount > 0 then
+            rewardsMissing(self, logCount)
+            return nil
+        end
+    end
+    return choice
+end
+
+-- What handing in costs: a number, or nil when the game won't say.
+local function questCost()
+    if type(GetQuestMoneyToGet) ~= "function" then
+        return 0
+    end
+    local ok, cost = PKG.Try("reading what the quest costs", GetQuestMoneyToGet)
+    if not ok or PKG.Hidden(cost) then
+        return nil
+    end
+    return type(cost) == "number" and cost or 0
+end
+
+-- No CloseQuest() after this (1.6.6): Blizzard's button doesn't either. The window closes
+-- when the game says QUEST_FINISHED; if it refuses, the page is still here to try again.
+local function sendReward(self, choice)
+    self:lock("complete")
+    self:noteAction("Complete", { sent = choice })
+    PKG.Ours("handing in the quest", GetQuestReward, choice)
+end
+
+-- A hand-in that costs money asks first, like Blizzard's window. Our own popup: Blizzard's
+-- (CONFIRM_COMPLETE_EXPENSIVE_QUEST) would send its own window's reward pick, not ours.
+local MONEY = "IMMERSIVEQUEST_COMPLETE_COSTS"
+
+function ImmersiveQuest:moneyUp()
+    local p = self.money
+    return p and p.which == MONEY and p:IsShown() and true or false
+end
+
+function ImmersiveQuest:moneyHide()
+    if self:moneyUp() then
+        PKG.Try("closing the money question", StaticPopup_Hide, MONEY)
+    end
+    self.money = nil
+end
+
+function ImmersiveQuest:moneyAccepted(data)
+    self.money = nil
+    local now = GetQuestID()
+    if not self:IsShown() or self.questState ~= "COMPLETE" or self.lockKind or self.quest_id ~= data.quest
+        or (not PKG.Hidden(now) and now ~= data.quest) then
+        return
+    end
+    -- anything different from what you were asked about: nothing is sent, press Complete again
+    if checkedChoice(self) == data.choice and questCost() == data.cost then
+        sendReward(self, data.choice)
+    end
+end
+
+function ImmersiveQuest:moneyAsk(choice, cost)
+    local shown = false
+    if type(StaticPopupDialogs) == "table" then
+        if not StaticPopupDialogs[MONEY] then
+            local q = CONFIRM_COMPLETE_EXPENSIVE_QUEST
+            if type(q) ~= "string" then
+                q = "Handing in this quest costs money. Go ahead?"
+            end
+            StaticPopupDialogs[MONEY] = {
+                text = q:gsub("%%", "%%%%") .. "\n\n%s",
+                button1 = COMPLETE_QUEST or "Complete Quest",
+                button2 = CANCEL or "Cancel",
+                OnAccept = function(_, data) self:moneyAccepted(data) end,
+                timeout = 0,
+                hideOnEscape = 1,
+            }
+        end
+        local text = cost and Rewards.MoneyText(cost) or "The game doesn't say how much."
+        local ok, popup = PKG.Try("asking about the cost", StaticPopup_Show, MONEY, text, nil,
+            { quest = self.quest_id, choice = choice, cost = cost })
+        self.money = ok and popup or nil
+        shown = self:moneyUp()
+    end
+    if not shown then
+        self:HandOff("no money question")
+        say("couldn't ask about what this costs, so it's in the normal quest window.")
+    end
 end
 
 local function completeQuest(self)
-    local panel = self.container.rewards
-    local choice
-    if panel and panel.data then
-        choice = Rewards.Choice(panel)
-    else
-        local n = GetNumQuestChoices()
-        choice = (n == 0 and 0) or (n == 1 and 1) or nil
-    end
-    if not choice then
-        -- more than one reward and none picked yet
-        if UIErrorsFrame then
-            UIErrorsFrame:AddMessage(ERR_QUEST_MUST_CHOOSE or "You must choose a reward.", 1, 0.1, 0.1)
-        end
-        PlaySound(SOUNDKIT and SOUNDKIT.IG_QUEST_LOG_ABANDON_QUEST or 846)
+    if self.lockKind or self:moneyUp() then
         return
     end
-    GetQuestReward(choice)
-    CloseQuest()
+    local choice = checkedChoice(self)
+    if not choice then
+        return
+    end
+    local cost = questCost()
+    if cost and cost <= 0 then
+        sendReward(self, choice)
+    else
+        self:moneyAsk(choice, cost)
+    end
 end
 
 -- The reward panel's own buttons.
@@ -1591,6 +1913,8 @@ end
 
 -- Esc: leave the talk (the window has no close button in full screen).
 function ImmersiveQuest:closeTalk()
+    self:moneyHide()
+    self:unlock()
     if self.questState == "GOSSIP" and self.source then
         PKG.Try("ending the talk", Dialogue.Pick, self.source, { kind = "goodbye" })
     else
@@ -1665,6 +1989,18 @@ end
 function ImmersiveQuest:OnKeyDown(key)
     local inCombat = InCombatLockdown()
     local interact1, interact2 = GetBindingKey("INTERACTTARGET")
+    if self:moneyUp() then
+        -- the money question is up: Esc answers no, and our keys wait (1.6.6)
+        local mine = key == "SPACE" or key == "ESCAPE" or key == "BACKSPACE" or Dialogue.KeyToIndex(key)
+            or (key ~= nil and (key == interact1 or key == interact2))
+        if not inCombat then
+            self:SetPropagateKeyboardInput(not mine)
+        end
+        if key == "ESCAPE" then
+            self:moneyHide()
+        end
+        return
+    end
     if key == "SPACE" or ((key == interact1 and interact1 ~= nil) or (key == interact2 and interact2 ~= nil)) then
         if not inCombat then
             self:SetPropagateKeyboardInput(false)
@@ -1779,6 +2115,12 @@ function ImmersiveQuest:menuBlocks(event)
     if not (gm and gm.IsShown and gm:IsShown()) then
         return false
     end
+    if event == "QUEST_DETAIL" and PKG.IsShared() then
+        -- a friend shares a quest while you're in the menu: closing it would turn it down,
+        -- so it waits in the game's own window (1.6.10)
+        self:HandOff("game menu open")
+        return true
+    end
     PKG.Try("ending the talk", function()
         if C_GossipInfo and C_GossipInfo.CloseGossip then
             C_GossipInfo.CloseGossip()
@@ -1795,6 +2137,10 @@ function ImmersiveQuest:OnEvent(event, ...)
     Debug("event handling", event, ...)
     if self:menuBlocks(event) then
         return
+    end
+    if TALK_STARTS[event] then
+        self:unlock() -- the game answered (1.6.6)
+        self:moneyHide()
     end
     if event == "ADDON_LOADED" then
         self:evAddonLoaded(...)
@@ -1819,6 +2165,8 @@ function ImmersiveQuest:OnEvent(event, ...)
         self:evQuestDetail(...)
     elseif event == "QUEST_COMPLETE" then
         self:evQuestComplete()
+    elseif event == "QUEST_ITEM_UPDATE" then
+        self:evQuestItemUpdate()
     elseif event == "QUEST_FINISHED" then
         self:evQuestFinished()
     elseif event == "GOSSIP_SHOW" then
@@ -1842,7 +2190,8 @@ function ImmersiveQuest:OnEvent(event, ...)
         -- the game says an NPC interaction ended; close unless the next dialog follows
         local kind = ...
         local E = Enum and Enum.PlayerInteractionType
-        if self:IsShown() and E and (kind == E.Gossip or kind == E.QuestGiver) and self.questState ~= "COMPLETING" then
+        if self:IsShown() and E and (kind == E.Gossip or kind == E.QuestGiver) and self.questState ~= "COMPLETING"
+            and not self.shared then
             self:requestClose(0.3)
         end
     elseif event == "CINEMATIC_START" then
@@ -2195,10 +2544,16 @@ function ImmersiveQuest:warnOldAddon()
     local installed = false
     pcall(function()
         local A = _G.C_AddOns
-        if A and A.GetAddOnInfo then
-            installed = A.GetAddOnInfo("ImmersionQuest") ~= nil
-        elseif GetAddOnInfo then
-            installed = GetAddOnInfo("ImmersionQuest") ~= nil
+        if A and A.DoesAddOnExist then
+            installed = A.DoesAddOnExist("ImmersionQuest") and true or false
+            return
+        end
+        -- 1.6.9: the game hands the name back even when there's no such addon, with the
+        -- reason "MISSING", so the name alone warned everyone at every login
+        local info = A and A.GetAddOnInfo or GetAddOnInfo
+        if info then
+            local name, _, _, _, reason = info("ImmersionQuest")
+            installed = name ~= nil and reason ~= "MISSING"
         end
     end)
     if installed then
@@ -2265,6 +2620,7 @@ function ImmersiveQuest:OnLoad()
     self:RegisterEvent("QUEST_FINISHED")
     self:RegisterEvent("QUEST_COMPLETE")
     self:RegisterEvent("QUEST_PROGRESS")
+    self:RegisterEvent("QUEST_ITEM_UPDATE")
     self:RegisterEvent("GOSSIP_SHOW")
     self:RegisterEvent("GOSSIP_CLOSED")
     self:RegisterEvent("PLAYER_DEAD")

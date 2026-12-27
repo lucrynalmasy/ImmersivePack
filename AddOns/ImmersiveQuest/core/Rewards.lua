@@ -40,7 +40,7 @@ end
 local function readItems(kind, n)
     local out = {}
     for i = 1, n or 0 do
-        local name, tex, count, quality, usable = call(GetQuestItemInfo, kind, i)
+        local name, tex, count, quality, usable, id = call(GetQuestItemInfo, kind, i)
         out[#out + 1] = {
             kind = kind,
             index = i,
@@ -49,6 +49,7 @@ local function readItems(kind, n)
             count = tonumber(safe(count)) or 1,
             quality = tonumber(safe(quality)) or 1,
             usable = usable ~= false,
+            id = tonumber(safe(id)),
         }
     end
     return out
@@ -142,6 +143,27 @@ local function readReps()
     return out
 end
 
+-- How many rewards there are to pick from right now, or nil when the game won't say.
+function Rewards.LiveCount()
+    local ok, n = PKG.Try("reading the rewards", GetNumQuestChoices)
+    if not ok or n == nil or PKG.Hidden(n) or type(n) ~= "number" then
+        return nil
+    end
+    return n
+end
+
+-- The same from the quest log, or nil.
+function Rewards.LogCount(questID)
+    if type(questID) ~= "number" or PKG.Hidden(questID) then
+        return nil
+    end
+    local ok, n = PKG.Try("reading the quest log's rewards", GetNumQuestLogChoices, questID, true)
+    if not ok or n == nil or PKG.Hidden(n) or type(n) ~= "number" then
+        return nil
+    end
+    return n
+end
+
 -- What the quest gives, read from the game. state is "OFFER" or "COMPLETE".
 function Rewards.Gather(state)
     local d = { state = state }
@@ -151,7 +173,9 @@ function Rewards.Gather(state)
             d.objective = nil
         end
     end
-    d.choices = readItems("choice", tonumber(safe(call(GetNumQuestChoices))) or 0)
+    local n = Rewards.LiveCount()
+    d.unknown = n == nil -- the game hides it: not the same as none (1.6.6)
+    d.choices = readItems("choice", n or 0)
     d.items = readItems("reward", tonumber(safe(call(GetNumQuestRewards))) or 0)
     d.money = tonumber(safe(call(GetRewardMoney))) or 0
     d.xp = tonumber(safe(call(GetRewardXP))) or 0
@@ -177,6 +201,69 @@ function Rewards.NeedsChoice(d)
     return d and d.state == "COMPLETE" and #d.choices > 1 or false
 end
 
+-- Is it the same item? By ID; without IDs only a loaded, equal name counts.
+local function sameItem(a, b)
+    if not a or not b then
+        return false
+    end
+    if a.id or b.id then
+        return a.id == b.id
+    end
+    return a.name ~= nil and a.name ~= "" and a.name == b.name
+end
+
+-- Is reward choice k still the item we show?
+function Rewards.StillThere(d, k)
+    local now = readItems("choice", k)[k]
+    local was = d.choices[k]
+    if was and was.id and now and now.id then
+        return was.id == now.id
+    end
+    return true -- no IDs to compare
+end
+
+-- Everything the panel shows as one text, to see if anything changed.
+function Rewards.Signature(d)
+    local t = { d.state, tostring(d.unknown), tostring(d.objective), d.money, d.xp, d.honor, tostring(d.title) }
+    for _, list in ipairs({ d.choices, d.items, d.currencies, d.spells, d.reps }) do
+        t[#t + 1] = "#"
+        for _, it in ipairs(list) do
+            t[#t + 1] = table.concat({ tostring(it.id), tostring(it.name), tostring(it.tex), tostring(it.count),
+                tostring(it.quality), tostring(it.usable) }, ",")
+        end
+    end
+    return table.concat(t, ";")
+end
+
+-- New data for the quest the panel is on (1.6.6). Your pick stays only if that slot is
+-- still the same item. True if the rewards to pick from changed.
+function Rewards.Update(panel, d)
+    local old = panel.data
+    if not old then
+        return false -- never drawn yet: Rewards.Show gets the new data
+    end
+    local changed = #old.choices ~= #d.choices
+    for k, it in ipairs(d.choices) do
+        changed = changed or not sameItem(old.choices[k], it)
+    end
+    local k = panel.choice
+    if k and not (#old.choices > 1 and sameItem(old.choices[k], d.choices[k])) then
+        panel.choice = nil
+    end
+    if d.state == "COMPLETE" and #d.choices == 1 then
+        panel.choice = 1
+    end
+    if changed then
+        panel.offset = 0
+        panel.shownAt = GetTime() -- Space has to arm again
+    end
+    panel.data = d
+    if panel:IsShown() then
+        Rewards.Draw(panel)
+    end
+    return changed
+end
+
 local function moneyText(c)
     if GetCoinTextureString then
         return GetCoinTextureString(c)
@@ -188,6 +275,8 @@ local function moneyText(c)
     if k > 0 or #t == 0 then t[#t + 1] = k .. "c" end
     return table.concat(t, " ")
 end
+
+Rewards.MoneyText = moneyText
 
 local function qualityColor(q)
     local c = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q]
@@ -833,6 +922,9 @@ function Rewards.Pick(panel, k)
     local d = panel.data
     if not d or d.state ~= "COMPLETE" or not d.choices[k] or #d.choices < 2 then
         return false
+    end
+    if panel.owner and panel.owner.moneyHide then
+        panel.owner:moneyHide() -- it asked about the old pick
     end
     panel.choice = k
     PlaySound(SOUNDKIT and SOUNDKIT.IG_QUEST_LIST_SELECT or 875)

@@ -477,6 +477,82 @@ function QuestGiverMixin:PoseRest()
     return true
 end
 
+-- Your own size for an NPC (1.6.8, /iq size): percent of the normal size, and a nudge right
+-- and up. By NPC ID and per character, since how tall you stand here depends on your race.
+-- Always read through here, so a broken saved table can't break the model.
+PKG.SIZE_MIN, PKG.SIZE_MAX, PKG.SIZE_NUDGE = 30, 300, 2000
+
+local function within(v, low, high, default)
+    if type(v) ~= "number" or v ~= v then
+        return default
+    end
+    return math.max(low, math.min(high, v))
+end
+
+-- The size without one of your own: normal for nearly everyone, see TALL_SIZES (1.6.9).
+function PKG.DefaultSize(id)
+    local pct = 100
+    if type(id) == "number" and not PKG.Hidden(id) and PKG.TALL_SIZES[id] and UnitRace then
+        local _, race = UnitRace("player")
+        if race ~= nil and not PKG.Hidden(race) and not PKG.SHORT_RACES[race] then
+            pct = PKG.TALL_SIZES[id]
+        end
+    end
+    return { pct = pct, x = 0, z = 0 }
+end
+
+function PKG.NpcSize(id)
+    local usual = PKG.DefaultSize(id)
+    local all = type(IMMERSIONQUEST_CHAR_DB) == "table" and IMMERSIONQUEST_CHAR_DB.NpcSize
+    local mine = type(all) == "table" and id and id ~= 0 and all[id]
+    if type(mine) ~= "table" then
+        return usual
+    end
+    local n = PKG.SIZE_NUDGE
+    return { pct = within(mine.pct, PKG.SIZE_MIN, PKG.SIZE_MAX, usual.pct), x = within(mine.x, -n, n, 0), z = within(mine.z, -n, n, 0) }
+end
+
+-- Where the model belongs right now, pose and your size included.
+function QuestGiverMixin:Place()
+    if self.pose_state then
+        placePose(self)
+    else
+        self:SetViewTranslation(self.base.x + self.size.x, self.base.z + self.size.z)
+    end
+end
+
+-- The saved size changed while they're on screen. Worked out from the normal size every
+-- time, so it never adds up, and whatever they're doing goes on.
+function QuestGiverMixin:ApplySize()
+    if not self.is_loaded or not self.base then
+        return -- OnModelLoaded reads it
+    end
+    local old, new = self.size, PKG.NpcSize(self.creature_id)
+    self.size = new
+    if self.pose_state then
+        for _, p in ipairs({ self.pose_up, self.pose_down }) do
+            p.x, p.z = p.x + new.x - old.x, p.z + new.z - old.z
+        end
+    end
+    self.want_scale = self.base.sf * new.pct / 100
+    self:SetModelScale(self.want_scale)
+    self:Place()
+end
+
+-- The same check as your character's (1.4.22): put the size back if something changed it.
+function QuestGiverMixin:Reassert()
+    if not self.is_loaded or not self.want_scale or not self.GetModelScale then
+        return false
+    end
+    local ok, cur = PKG.Try("checking the NPC's size", self.GetModelScale, self)
+    if not ok or PKG.Hidden(cur) or type(cur) ~= "number" or math.abs(cur - self.want_scale) <= 0.01 then
+        return false
+    end
+    self:SetModelScale(self.want_scale)
+    self:Place()
+    return true
+end
+
 -- Set before the model loads; on a loaded one it takes effect right away.
 function QuestGiverMixin:SetPose(pose, again)
     if self.pose == pose and not again then
@@ -535,9 +611,13 @@ function QuestGiverMixin:OnModelLoaded()
     local c_tweaks = creatureID and npc_tweaks[creatureID]
     local m_tweaks = fileID and model_tweaks[fileID]
     if c_tweaks ~= nil and type(c_tweaks) ~= 'table' and m_tweaks and type(m_tweaks) == 'table' then
-        -- merge scalar sf changes from creature override into existing model table
-        tweaks = m_tweaks
-        m_tweaks.sf = c_tweaks
+        -- the creature's scalar sf with the rest of the model's tweaks. A copy (1.6.8):
+        -- writing it into the model's own table changed everyone else with that model
+        tweaks = {}
+        for k, v in pairs(m_tweaks) do
+            tweaks[k] = v
+        end
+        tweaks.sf = c_tweaks
     elseif c_tweaks then
         tweaks = c_tweaks
     elseif m_tweaks then
@@ -583,6 +663,13 @@ function QuestGiverMixin:OnModelLoaded()
             self.half_kits = tweak_opts.hk
         end
     end
+
+    -- your own size and place for them, on top of the normal ones (1.6.8)
+    self.base = { sf = sf, x = x, z = z }
+    self.size = PKG.NpcSize(creatureID)
+    sf = sf * self.size.pct / 100
+    x, z = x + self.size.x, z + self.size.z
+    self.want_scale = sf
 
     -- lying, sitting or kneeling: start in that pose (they get up to talk, see PoseTalk)
     local pose = self.pose and PKG.POSES[self.pose]
@@ -708,6 +795,7 @@ function QuestGiverMixin:ClearAll()
     self:StopWaiting()
     self.is_clear = true
     self.is_loaded = false
+    self.base, self.size, self.want_scale = nil, nil, nil
 
     self:SetUnit("none")
     self:SetAlpha(0)

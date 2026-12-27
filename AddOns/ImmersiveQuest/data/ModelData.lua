@@ -4,7 +4,7 @@ local emotes = PKG.EMOTES
 -- model (fileID) tweaks
 -- if only a single value defined (no table), that value is the sf
 -- sf: percent bigger(+) or smaller(-) from default size
---     models not in these lists get a sf of -25
+--     models not in these lists get a sf of -20
 -- x: right(+) or left(-) offset
 -- z: up(+) or down(-) offset
 -- f: percent change in facing toward cam(+) or away from cam(-)
@@ -264,6 +264,13 @@ local N = {
     [251166] = 15, -- earth manifestation
 }
 PKG.NPC_TWEAKS = N
+
+-- 1.6.9: the size an NPC starts at when you're not one of the short races, in percent like
+-- /iq size (which wins). Short races keep the normal size: next to a gnome she was huge.
+PKG.TALL_SIZES = {
+    [6491] = 170, -- Spirit Healer (LUCRYN picked it on his human)
+}
+PKG.SHORT_RACES = { ["Gnome"] = true, ["Dwarf"] = true, ["Goblin"] = true }
 
 -- display ID override by creature ID
 local D = {
