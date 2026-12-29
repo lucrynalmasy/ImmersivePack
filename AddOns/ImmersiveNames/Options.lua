@@ -1,4 +1,4 @@
--- Settings: Esc > Options > AddOns > ImmersiveNames, or /names. A short main
+-- Settings: Esc > Options > AddOns > ImmersiveNames, or /inames. A short main
 -- page with one page each for meeting people, names, strangers and who you've met.
 local _, ns = ...
 local O = {}

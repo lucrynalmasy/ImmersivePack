@@ -44,7 +44,7 @@ end
 
 function ns.Fix()
   if InCombatLockdown() then ns.Print("finish the fight first, then try again."); return end
-  if ns.Loaded("Acquainted") then ns.Print("Acquainted is on too. /names switch moves you over."); return end
+  if ns.Loaded("Acquainted") then ns.Print("Acquainted is on too. /inames switch moves you over."); return end
   ns.db.enabled = true
   ns.Game.said = nil
   ns.Update()
@@ -106,7 +106,7 @@ ns.On("PLAYER_LOGIN", function()
   ns.Update()
   if n > 0 then ns.Print("brought over " .. n .. (n == 1 and " person" or " people") .. " you met in Acquainted.") end
   if ns.db.enabled and ns.Loaded("Acquainted") then
-    ns.Print("Acquainted is on too, so this is waiting. Type /names switch to turn it off and use this one.")
+    ns.Print("Acquainted is on too, so this is waiting. Type /inames switch to turn it off and use this one.")
   end
 end)
 ns.On("PLAYER_ENTERING_WORLD", function()
@@ -133,8 +133,7 @@ SlashCmdList.IMMERSIVENAMESMEET = function(msg)
   msg = (msg or ""):match("^%s*(.-)%s*$")
   ns.People.MeetUnit("target", msg ~= "" and msg or nil)
 end
-SLASH_IMMERSIVENAMES1 = "/names"
-SLASH_IMMERSIVENAMES2 = "/inames"
+SLASH_IMMERSIVENAMES1 = "/inames"
 SlashCmdList.IMMERSIVENAMES = function(msg)
   msg = (msg or ""):lower():match("^%s*(.-)%s*$")
   if msg == "forget" then ns.People.ForgetUnit("target")
@@ -147,7 +146,7 @@ SlashCmdList.IMMERSIVENAMES = function(msg)
   elseif msg:match("^perf%f[%A]") then ns.StartPerf(tonumber(msg:match("%d+")))
   elseif msg == "bar" and ns.bar and ns.bar.kind then ns.bar.SetShown(not ns.bar.Shown())
   elseif msg == "" and ns.Options.Open() then return
-  else ns.Print("/meet or /meet nickname (your target), /names forget, /names fix, /names on, /names off, /names report, /names perf [seconds], /names bar") end
+  else ns.Print("/meet or /meet nickname (your target), /inames forget, /inames fix, /inames on, /inames off, /inames report, /inames perf [seconds], /inames bar") end
 end
 
 local function click(button)

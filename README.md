@@ -2,7 +2,7 @@
 
 Four addons for WoW Forever that make Azeroth feel more like a place and less like a screen full of bars. Vibecoded by LUCRYN.
 
-**All four: [download ImmersivePack-1.2.8.zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersivePack-1.2.8.zip)** or [pick the ones you want](#whats-in-it). See [what each one does, with pictures](https://claude.ai/artifact/PxAEr7u8YGN3sqPQYACFZP).
+**All four: [download ImmersivePack-1.2.9.zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersivePack-1.2.9.zip)** or [pick the ones you want](#whats-in-it). See [what each one does, with pictures](https://claude.ai/artifact/PxAEr7u8YGN3sqPQYACFZP).
 
 ![Talking to an Ironforge Guard in ImmersiveQuest](pictures/hero.jpg)
 
@@ -13,7 +13,7 @@ Four addons for WoW Forever that make Azeroth feel more like a place and less li
 
 Don't want one of them? Untick it. None of them need each other.
 
-**Turn these off first,** they do the same job: other minimap addons, like ForeverMinimap or OpenMiniMap, and other quest or NPC talk windows, like StoryQuest. If you use Acquainted, type `/names switch` and the people you've met come along.
+**Turn these off first,** they do the same job: other minimap addons, like ForeverMinimap or OpenMiniMap, and other quest or NPC talk windows, like StoryQuest. If you use Acquainted, type `/inames switch` and the people you've met come along.
 
 ## What's in it
 Every download is the newest version. Only want one? Grab the standalone zip.
@@ -32,7 +32,7 @@ Talk to an NPC and it plays like a scene, with both of you in it and the zone be
 
 You don't know anyone's name until you've met them. When someone says "I'm Elyra" in chat, you've met, and their name shows from then on. Strangers have nothing over their heads until you mouse over one, then you see their name in grey with a question mark.
 
-**[Download ImmersiveNames 1.5.10](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveNames-1.5.10.zip)** · Settings: `/names`, turn it off: `/names off`
+**[Download ImmersiveNames 1.5.11](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveNames-1.5.11.zip)** · Settings: `/inames`, turn it off: `/inames off`
 
 ### Immersive Map
 <img src="pictures/map.jpg" width="420" alt="Immersive Map showing Stormwind in a wide gold frame">
@@ -51,7 +51,7 @@ Your loot slides in at the bottom right. Scroll back through the last 100 lines.
 **[Download ImmersiveLootFeed 1.2.3](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveLootFeed-1.2.3.zip)** · Settings: `/ilf`, move it: `/ilf move`
 
 ## Something broke?
-Open an issue here with a screenshot. For the map, add what `/imap check` says. For names, `/names report`.
+Open an issue here with a screenshot. For the map, add what `/imap check` says. For names, `/inames report`.
 
 ## Credits and licenses
 - **Immersive Map** is GPL-3.0. Built from ForeverMinimap by TomLabs (GPL-3.0), with OpenMiniMap's art by Edward and the OpenMap contributors (MIT).

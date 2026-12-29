@@ -74,7 +74,7 @@ function G.Changed(key, value)
       if value ~= need[2] and ns.db.game[mine] ~= nil then ns.db.game[mine] = value end
       if value ~= need[2] and need.vital and not G.said then
         G.said = true
-        ns.Print("nobody's name can show with " .. need[3] .. " off. /names fix turns it back on.")
+        ns.Print("nobody's name can show with " .. need[3] .. " off. /inames fix turns it back on.")
       end
       return
     end

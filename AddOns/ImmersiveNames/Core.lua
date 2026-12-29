@@ -1,7 +1,7 @@
 -- ImmersiveNames: you don't know anyone's name until you've met them.
 -- Core: sealed-value guards, error reports, saved settings, events.
 local ADDON, ns = ...
-ns.VERSION = "1.5.10"
+ns.VERSION = "1.5.11"
 ns.ADDON = ADDON
 
 ---------------------------------------------------------------------------
@@ -54,7 +54,7 @@ function ns.Ask(f, ...)
 end
 
 ---------------------------------------------------------------------------
--- /names perf: our share of the time. Whatever runs often goes through
+-- /inames perf: our share of the time. Whatever runs often goes through
 -- ns.Timed, which only looks at the clock while a measurement is on.
 ---------------------------------------------------------------------------
 local perf          -- { left, elapsed, frames, inside, [part] = ms } while measuring
