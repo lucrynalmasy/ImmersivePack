@@ -13,8 +13,6 @@ Four addons for WoW Forever that make Azeroth feel more like a place and less li
 
 Don't want one of them? Untick it. None of them need each other.
 
-**Turn these off first,** they do the same job: other minimap addons, like ForeverMinimap or OpenMiniMap, and other quest or NPC talk windows, like StoryQuest. If you use Acquainted, type `/inames switch` and the people you've met come along.
-
 ## What's in it
 Every download is the newest version. Only want one? Grab the standalone zip.
 
@@ -51,7 +49,7 @@ Your loot slides in at the bottom right. Scroll back through the last 100 lines.
 **[Download ImmersiveLootFeed 1.2.3](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveLootFeed-1.2.3.zip)** · Settings: `/ilf`, move it: `/ilf move`
 
 ## Something broke?
-Open an issue here with a screenshot. For the map, add what `/imap check` says. For names, `/inames report`.
+Open an issue here with a screenshot. For the map, add what `/imap check` says. For names, `/inames report`. Running another minimap or quest window addon? Turn that one off and try again.
 
 ## Credits and licenses
 - **Immersive Map** is GPL-3.0. Built from ForeverMinimap by TomLabs (GPL-3.0), with OpenMiniMap's art by Edward and the OpenMap contributors (MIT).
