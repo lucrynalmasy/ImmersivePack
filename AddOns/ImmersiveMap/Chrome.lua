@@ -155,8 +155,10 @@ end
 -- The rim the buttons sit on: a rectangle `RIM_IN` inside the frame box, walked clockwise from its top left corner.
 -- t (0 .. 1) is a share of the way round; a dragged button keeps its t, so it keeps its side when the map is sized.
 -- Everything here counts in the chrome's own units (UIParent's): the window's are scaled by Edit Mode's minimap size.
-local function chromeWidth() return chrome:GetWidth() end
-local function chromeHeight() return chrome:GetHeight() end
+-- The window's own size (in the chrome's units), set a line earlier while the map grows: a frame that hangs on it may
+-- still tell the last one.
+local function chromeWidth() return M.window:GetWidth() * M.window:GetEffectiveScale() / chrome:GetEffectiveScale() end
+local function chromeHeight() return M.window:GetHeight() * M.window:GetEffectiveScale() / chrome:GetEffectiveScale() end
 local function rimHalf()
     local hw = chromeWidth() / 2 + BOX - RIM_IN
     local hh = chromeHeight() / 2 + BOX - RIM_IN
@@ -193,17 +195,15 @@ end
 -- and the tracking magnifier low on the right and the left.
 local function defaultT(key, hw, hh, k)
     local low = -math.min(hh * 0.6, hh - 44 * k)
-    local spots = {
-        calendar = { hw - 40 * k, hh },
-        mail = { hw - 70 * k, hh },
-        party = { hw - 100 * k, hh },
-        addons = { -hw, 3 },
-        layers = { hw, 0 },
-        home = { hw, low },
-        tracking = { -hw, low },
-    }
-    local spot = spots[key]
-    return M.rimT(spot[1], spot[2], hw, hh)
+    local x, y   -- no table: this runs for each button on every frame while the map grows
+    if key == "calendar" then x, y = hw - 40 * k, hh
+    elseif key == "mail" then x, y = hw - 70 * k, hh
+    elseif key == "party" then x, y = hw - 100 * k, hh
+    elseif key == "addons" then x, y = -hw, 3
+    elseif key == "layers" then x, y = hw, 0
+    elseif key == "home" then x, y = hw, low
+    else x, y = -hw, low end   -- the tracking
+    return M.rimT(x, y, hw, hh)
 end
 
 -- The badges as rectangles from the map's centre: { left, right, bottom, top }.
@@ -1198,6 +1198,17 @@ function M.layoutChrome(force)
     if cursorBadge:IsShown() then M.showCursorBadge(cursorBadge.text:GetText(), true) end
     if M.hangWindow then M.hangWindow() end   -- what reaches out of the window stays on the screen
     M.chromeLaidOut = (M.chromeLaidOut or 0) + 1   -- for the tests
+end
+
+-- While the map grows or shrinks under the mouse (Map.lua, followGrow), on every frame of that moment: what stands at a
+-- distance from the map's middle goes along with the frame. The rest hangs on the frame itself, and M.layoutChrome lays
+-- it all once the size has landed. (LUCRYN's screenshot, 2026-12-28: the buttons stood in the air beside the map.)
+function M.rideChrome()
+    if chrome and chrome:IsShown() then
+        layButtons(shownButtons())
+        M.placeDial()
+    end
+    if M.rideLights then M.rideLights() end
 end
 
 -- A few times a second (M.updateSlow): the texts, the mail, the calendar's day and invitations, the home button and

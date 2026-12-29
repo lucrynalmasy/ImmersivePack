@@ -18,6 +18,11 @@ Vibecoded by LUCRYN.
 
 Built from ForeverMinimap by TomLabs (GPL-3.0), with OpenMiniMap's frame art by Edward and the OpenMap contributors (MIT). See NOTICE.md.
 
+## New in 1.2.4
+- The round buttons and the Christmas lights stay on the frame the whole time while the map grows or shrinks under the mouse. They used to trail behind it for a moment.
+- Growing under the mouse starts only near the middle of the map, so reaching for a button on the frame leaves its size alone. "Grow area" on the Size and opacity page sets how near, from 20 % to the whole map (50 % at first).
+- Once grown, the map stays big while the mouse is anywhere on it, on a round button or a badge of its frame, or just beside the frame. Reaching for a button no longer shrinks the map and moves the button away.
+
 ## New in 1.2.3
 The group finder's eye, the one that shows while you look for a group, sits in the map's bottom left corner. The game hangs it near the middle of its own small map, which on this wide one was on the land. It stays on top of the land on the far zoom too, where it used to be covered, and it makes room for the day and night dial if that is in the same corner. Its clicks, menu and tooltip are the game's. "Group finder in the corner" on the Map page turns it off; moved in Edit Mode, it stays where you put it.
 

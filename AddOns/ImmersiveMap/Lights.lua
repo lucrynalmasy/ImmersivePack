@@ -218,8 +218,47 @@ local function placeHint()
     if hint then hint:SetShown(wanted) end
 end
 
--- Lays the bulbs along the middle of the border (on the map's edge when there is none). Called whenever the border,
--- the shape or the size changes.
+-- Hangs the bulbs along the middle of the border (on the map's edge when there is none), for the map's size now.
+local function hangBulbs()
+    local band = M.borderWidth() / 2
+    -- The window's own size (in the bulbs' units), set a line earlier while the map grows: the frames that hang on it may
+    -- still tell the last one.
+    local map = M.window or M.overlay or Minimap
+    local k = map:GetEffectiveScale() / holder:GetEffectiveScale()
+    local half = map:GetWidth() * k / 2 + band
+    local halfHeight = map:GetHeight() * k / 2 + band
+    local radius = math.min(M.cornerRadius() + band, half, halfHeight)
+    local length = M.lightsPathLength(half, radius, halfHeight)
+    local count = math.max(8, math.floor(length / SPACING + 0.5))
+    local step = length / count
+    local pieces = pathPieces(half, radius, halfHeight)   -- once for all the bulbs
+    for i = 1, count do
+        local bulb = bulbAt(i)
+        local x, y, out = M.lightsPathPoint((i - 0.5) * step, half, radius, halfHeight, pieces)
+        bulb.glass:SetPoint("CENTER", holder, "CENTER", x, y)
+        bulb.glow:SetPoint("CENTER", holder, "CENTER", x, y)
+        if bulb.out ~= out and bulb.glass.SetRotation then
+            -- The bulb is painted hanging down; turned so that it points away from the map.
+            local turn = math.rad(out + 90)
+            bulb.glass:SetRotation(turn)
+            bulb.glow:SetRotation(turn)
+        end
+        if i > (M.lightCount or 0) then
+            bulb.glass:Show()
+            bulb.glow:Show()
+        end
+        bulb.x, bulb.y, bulb.out = x, y, out
+    end
+    for i = count + 1, M.lightCount or 0 do
+        bulbs[i].glass:Hide()
+        bulbs[i].glow:Hide()
+    end
+    local more = count > (M.lightCount or 0)
+    M.lightCount = count
+    return more
+end
+
+-- Called whenever the border, the shape or the size changes.
 function M.placeLights()
     if not M.dialHolder then return end
     if not holder then
@@ -233,33 +272,14 @@ function M.placeLights()
     placeHint()
     holder:SetShown(on)
     if not on then return end
-    local band = M.borderWidth() / 2
-    local map = M.overlay or Minimap   -- in the same units as the bulbs' holder (Edit Mode's minimap size apart)
-    local half = map:GetWidth() / 2 + band
-    local halfHeight = map:GetHeight() / 2 + band
-    local radius = math.min(M.cornerRadius() + band, half, halfHeight)
-    local length = M.lightsPathLength(half, radius, halfHeight)
-    local count = math.max(8, math.floor(length / SPACING + 0.5))
-    local step = length / count
-    local pieces = pathPieces(half, radius, halfHeight)   -- once for all the bulbs
-    for i = 1, count do
-        local bulb = bulbAt(i)
-        local x, y, out = M.lightsPathPoint((i - 0.5) * step, half, radius, halfHeight, pieces)
-        -- The bulb is painted hanging down; turned so that it points away from the map.
-        local turn = math.rad(out + 90)
-        for _, texture in ipairs({ bulb.glass, bulb.glow }) do
-            texture:SetPoint("CENTER", holder, "CENTER", x, y)
-            if texture.SetRotation then texture:SetRotation(turn) end
-            texture:Show()
-        end
-        bulb.x, bulb.y, bulb.out = x, y, out
-    end
-    for i = count + 1, #bulbs do
-        bulbs[i].glass:Hide()
-        bulbs[i].glow:Hide()
-    end
-    M.lightCount = count
+    hangBulbs()
     paint()
+end
+
+-- On every frame while the map grows or shrinks under the mouse (Chrome.lua, M.rideChrome).
+function M.rideLights()
+    if not (holder and holder:IsShown()) then return end
+    if hangBulbs() then paint() end   -- a bulb that is new has no light yet
 end
 
 function M.setLightsStyle(style)

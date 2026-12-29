@@ -413,7 +413,7 @@ function build.map(page)
         "On the dragged or far zoomed map the mouse wheel glides to the next step; the way back onto you and growing under the mouse glide too.",
         nil, true)
     _, y = check(page, y, "hoverGrow", "Grow under the mouse",
-        "While the mouse is over the map, it grows away from its corner of the screen by the share set on the Size and opacity page.")
+        "With the mouse near the middle of the map, it grows away from its corner of the screen, and goes back when the mouse leaves it. How much, and how near the middle: Size and opacity page.")
     _, y = check(page, y, "indoorZoom", "Zoom in indoors",
         "Through a door the map zooms in, and eases back out to where it was when you leave. How close: Indoor zoom on the Size and opacity page.",
         nil, true)
@@ -603,6 +603,9 @@ local SIZE_SLIDERS = {
       apply = function(value) M.setSize(value) end },
     { key = "hoverGrowBy", label = "Grow under the mouse by", min = 10, max = 100, step = 5, unit = " %",
       apply = function(value) M.db().hoverGrowBy = value M.applySize() end },
+    { key = "hoverGrowArea", label = "Grow area", min = 20, max = 100, step = 10, unit = " %",
+      show = function(v) return v >= 100 and "whole map" or v .. " %" end,
+      tip = "How close to the map's middle the mouse has to be before the map grows: this much of its width and height. Once grown, it stays big while the mouse is anywhere on it or on a button of its frame." },
     -- Flight points, dungeons, quests, tracked services and other addons' marks on the dragged or far zoomed map, and
     -- the other addons' pins on the game's own map.
     { key = "iconSize", label = "Icon size", min = 50, max = 200, step = 10, unit = " %",

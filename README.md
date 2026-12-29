@@ -2,7 +2,7 @@
 
 Four addons for WoW Forever that make Azeroth feel more like a place and less like a screen full of bars. Vibecoded by LUCRYN.
 
-**All four: [download ImmersivePack-1.2.7.zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersivePack-1.2.7.zip)** or [pick the ones you want](#whats-in-it). See [what each one does, with pictures](https://claude.ai/artifact/PxAEr7u8YGN3sqPQYACFZP).
+**All four: [download ImmersivePack-1.2.8.zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersivePack-1.2.8.zip)** or [pick the ones you want](#whats-in-it). See [what each one does, with pictures](https://claude.ai/artifact/PxAEr7u8YGN3sqPQYACFZP).
 
 ![Talking to an Ironforge Guard in ImmersiveQuest](pictures/hero.jpg)
 
@@ -39,7 +39,7 @@ You don't know anyone's name until you've met them. When someone says "I'm Elyra
 
 A wide, gold-framed minimap that goes anywhere on the screen. Shows more land at the sides, zooms way out, and lights up your party.
 
-**[Download Immersive Map 1.2.3](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveMap-1.2.3.zip)** · Settings: `/imap`
+**[Download Immersive Map 1.2.4](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveMap-1.2.4.zip)** · Settings: `/imap`
 
 ### ImmersiveLootFeed
 <img src="pictures/loot.jpg" width="420" alt="Loot feed rows for items of every quality, money and cloth">
@@ -48,7 +48,7 @@ A wide, gold-framed minimap that goes anywhere on the screen. Shows more land at
 
 Your loot slides in at the bottom right. Scroll back through the last 100 lines. Works in dungeons too.
 
-**[Download ImmersiveLootFeed 1.2.2](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveLootFeed-1.2.2.zip)** · Settings: `/ilf`, move it: `/ilf move`
+**[Download ImmersiveLootFeed 1.2.3](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveLootFeed-1.2.3.zip)** · Settings: `/ilf`, move it: `/ilf move`
 
 ## Something broke?
 Open an issue here with a screenshot. For the map, add what `/imap check` says. For names, `/names report`.

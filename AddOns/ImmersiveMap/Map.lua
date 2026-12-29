@@ -984,9 +984,25 @@ local function followGrow(elapsed)
     t = 1 - (1 - t) * (1 - t)   -- eases out
     local size = growing.from + (M.displaySize() - growing.from) * t
     M.sizeFrames(size)   -- the game redraws its frame at a new size only when the scale changes; this does that too
+    if M.rideChrome then M.rideChrome() end   -- the round buttons and the lights stay on the frame
 end
 
 M.isGrowing = function() return growing ~= nil end   -- for the tests
+
+-- Growing starts only with the mouse near the map's middle (LUCRYN, 2026-12-28: "not just anywhere on the map"), in the
+-- share of its width and height set by hoverGrowArea: reaching for a button on the frame leaves the map as it is. Once
+-- it has grown, it stays so while the mouse is anywhere on it, on a round button or a badge, or just beside its frame:
+-- the buttons stand on the frame, and the outer half of them moved away from the mouse (LUCRYN, 2026-12-29).
+local GROWN_PAD = 28   -- from the map's edge: the frame (8) and a bit more
+local function mouseGrows()
+    local map = M.window or Minimap
+    if M.grown then
+        return map:IsMouseOver(GROWN_PAD, -GROWN_PAD, -GROWN_PAD, GROWN_PAD) or (M.chromeHovered and M.chromeHovered())
+    end
+    local out = (1 - math.max(10, math.min(100, tonumber(M.db().hoverGrowArea) or 50)) / 100) / 2
+    local x, y = map:GetWidth() * out, map:GetHeight() * out
+    return map:IsMouseOver(-y, y, x, -x)
+end
 
 local function updateHover(elapsed)
     if redrawHold > 0 then redrawHold = redrawHold - (elapsed or 0) end
@@ -994,7 +1010,7 @@ local function updateHover(elapsed)
     local db = M.db()
     -- Not while another addon has faded the map: one that moves the hidden map under the mouse is not you hovering it.
     local want = db.hoverGrow and not M.combatHidden and (M.otherAlpha or 1) >= 1
-        and not InCombatLockdown() and (M.window or Minimap):IsMouseOver() and true or false
+        and not InCombatLockdown() and mouseGrows() and true or false
     if want == (M.grown or false) then hoverTime = 0 return end
     hoverTime = hoverTime + (elapsed or 0)
     if hoverTime >= (want and GROW_DELAY or SHRINK_DELAY) then M.setGrown(want) end

@@ -112,6 +112,8 @@ function O.Build()
   y = y - 28
   stepper(panel, y, "Legendary shine", function() return db().legendary == "glint" and "Two passes" or "Clash" end, O.Step.legendary)
   y = y - 28
+  check(panel, y, "Pop when a count goes up", function() return db().pop end, function(v) db().pop = v end)
+  y = y - 28
   check(panel, y, "Green arrow on a higher item level than you're wearing", function() return db().upgrade end, function(v) db().upgrade = v end)
   y = y - 28
   check(panel, y, "Show money", function() return db().money end, function(v) db().money = v end)

@@ -6,7 +6,7 @@ local I = ns.Item
 
 local ART = "Interface\\AddOns\\" .. ADDON .. "\\Art\\"
 F.ROW_W, F.ROW_H, F.GAP = 300, 36, 4
-local IN_TIME, OUT_TIME, LEAVE_GAP, PULSE_TIME = 0.25, 0.35, 0.15, 0.35
+local IN_TIME, OUT_TIME, LEAVE_GAP, PULSE_TIME = 0.25, 0.35, 0.15, 0.5
 local ICON, FRAME = 28, 34          -- the icon, and the frame around it
 local SHINE_TIME, SHINE_W, STAR_TIME = 0.9, 80, 0.45
 local SHINE_FROM = 24              -- the light starts here (from the icon side)...
@@ -159,16 +159,16 @@ function F.LayoutRow(b, left)
   for _, t in ipairs({ b.back, b.wash, b.top, b.bottom, b.glow, b.shine }) do t:SetTexCoord(u1, u2, 0, 1) end
   for _, t in ipairs({ b.icon, b.ilvl, b.arrow, b.count, b.name, b.glow, b.shine }) do t:ClearAllPoints() end
   b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-  b.icon:SetPoint(near, b, near, 11 * s, 0)
+  b.icon:SetPoint("CENTER", b, near, (11 + ICON / 2) * s, 0)   -- by its middle: it pops in place
   b.ilvl:SetPoint("BOTTOM" .. far, b.icon, "BOTTOM" .. far, s, 0)
   b.arrow:SetPoint("CENTER", b.icon, "TOP" .. far, -s, -1)
   b.count:SetPoint(far, b, far, -14 * s, 0)
   b.count:SetJustifyH(far)
   -- the name stops where the count starts, whatever the count's size or digits
-  b.name:SetPoint(near, b.icon, far, 12 * s, 0)
+  b.name:SetPoint(near, b, near, (11 + ICON + 12) * s, 0)
   b.name:SetPoint(far, b.count, near, -8 * s, 0)
   b.name:SetJustifyH(near)
-  b.glow:SetPoint(far, b, far, 0, 0)
+  b.glow:SetPoint("CENTER", b.count, "CENTER", 0, 0)
   b.shine:SetPoint("CENTER", b, near, SHINE_FROM * s, 0)
   if b.run then b.run:SetOffset(SHINE_RUN * s, 0) end
   if b.clash then for _, g in ipairs(b.clash.groups) do g:Stop() end end   -- it was set up for the other side
@@ -238,7 +238,7 @@ function F.Glint(r, passes, wait)
     w = math.min(type(w) == "number" and w or 120, 220) + 2
     local s = b.left and -1 or 1
     b.star:ClearAllPoints()
-    b.star:SetPoint("CENTER", b.icon, b.left and "LEFT" or "RIGHT", (12 + w) * s, 6)
+    b.star:SetPoint("CENTER", b, b.left and "RIGHT" or "LEFT", (11 + ICON + 12 + w) * s, 6)
     -- the light moves at one speed: when it reaches the end of the name
     local at = (wait or 0.2) + SHINE_TIME * math.min(1, (11 + ICON + 12 + w - SHINE_FROM) / SHINE_RUN)
     b.starIn:SetStartDelay(at)
@@ -424,6 +424,7 @@ function F.NewRowFrame(parent)
   b.edge:SetPoint("CENTER", b.icon, "CENTER")
   b.border = tex("OVERLAY", nil, FRAME, FRAME, 2)                -- quality line inside it
   b.border:SetPoint("CENTER", b.icon, "CENTER")
+  b.framed = { b.edge, b.border }
   b.arrow = tex("OVERLAY", "Arrow", 15, 15, 3)
   b.arrow:Hide()
   b.ilvl = b:CreateFontString(nil, "OVERLAY")
@@ -436,7 +437,7 @@ function F.NewRowFrame(parent)
   setFontSize(b.name, 14, "")
   b.name:SetWordWrap(false)
   soft(b.name)
-  b.glow = tex("ARTWORK", "Glow", 70, 46)
+  b.glow = tex("ARTWORK", "Glow", 92, 50)
   b.glow:SetBlendMode("ADD")
   b.glow:SetAlpha(0)
   -- the light lies over the letters, so it has its own frame above them
@@ -447,6 +448,18 @@ function F.NewRowFrame(parent)
   b.shine:SetBlendMode("ADD")
   b.shine:SetSize(SHINE_W, F.ROW_H)
   b.shine:SetAlpha(0)
+  -- the pop: a flash and a glint over the icon and its frame
+  b.flash = b.fx:CreateTexture(nil, "OVERLAY")
+  b.flash:SetColorTexture(1, 0.96, 0.85)
+  b.glint = b.fx:CreateTexture(nil, "OVERLAY")
+  b.glint:SetTexture(ART .. "IconGlint")
+  for _, t in ipairs({ b.flash, b.glint }) do
+    t:SetBlendMode("ADD")
+    t:SetPoint("CENTER", b.icon, "CENTER")
+    t:SetSize(FRAME, FRAME)
+    t:SetAlpha(0)
+    b.framed[#b.framed + 1] = t
+  end
   b.star = b.fx:CreateTexture(nil, "OVERLAY")
   b.star:SetTexture(ART .. "Star")
   b.star:SetBlendMode("ADD")
@@ -524,6 +537,71 @@ function F.Casting()
   return ch ~= nil
 end
 
+---------------------------------------------------------------------------
+-- The pop: more of something you already have a row for. The icon is pressed
+-- in and springs back, a glint crosses it, and the number lands white and big
+-- and cools to gold. Half a second, on the feed's own frames, then all still.
+---------------------------------------------------------------------------
+local PRESS = { { 0, 1 }, { 0.06, 0.86 }, { 0.16, 1.14 }, { 0.27, 0.97 }, { 0.35, 1 } }   -- seconds, size
+local function press(t)
+  for i = 2, #PRESS do
+    local a, z = PRESS[i - 1], PRESS[i]
+    if t < z[1] then
+      local k = (t - a[1]) / (z[1] - a[1])
+      return a[2] + (z[2] - a[2]) * k * k * (3 - 2 * k)
+    end
+  end
+  return 1
+end
+local function sizeIcon(b, k)
+  b.icon:SetSize(ICON * k, ICON * k)
+  for _, t in ipairs(b.framed) do t:SetSize(FRAME * k, FRAME * k) end
+end
+local function settle(b)
+  setFontSize(b.count, 14, "")
+  setFontSize(b.name, 14, "")
+  b.count:SetTextColor(1, 0.88, 0.59)
+  b.glow:SetAlpha(0)
+  b.glint:SetAlpha(0)
+  b.flash:SetAlpha(0)
+  sizeIcon(b, 1)
+  b.popping = nil
+end
+local function pop(r, t)
+  local b = r.frame
+  local text = r.kind == "money" and b.name or b.count
+  local p = t / PULSE_TIME
+  if not db().pop then      -- just the plain little bump of the number
+    if b.popping then settle(b) end
+    setFontSize(text, 14 * (1 + 0.35 * math.sin(math.pi * math.min(1, p * 1.4))), "")
+    b.glow:SetAlpha(0.8 * (1 - p))
+    return
+  end
+  b.popping = true
+  local hit = math.max(0, 1 - math.max(0, t - 0.06) / 0.34)    -- 1 as it lands, 0 when it has cooled
+  hit = hit * hit
+  setFontSize(text, 14 * (1 + 0.5 * hit), "")
+  if text == b.count then text:SetTextColor(1, 0.88 + 0.12 * hit, 0.59 + 0.41 * hit) end
+  b.glow:SetAlpha((1 - p) * (1 - p))
+  sizeIcon(b, press(t))
+  b.flash:SetAlpha(0.35 * math.max(0, 1 - math.abs(t - 0.08) / (t < 0.08 and 0.08 or 0.16)))
+  local g = math.max(0, math.min(1, (t - 0.06) / 0.36))        -- away from the screen's edge, toward the name
+  local u = 0.75 * (b.left and g or 1 - g)
+  b.glint:SetTexCoord(u, u + 0.25, 0, 1)
+  b.glint:SetAlpha(1)
+end
+-- the light behind the number: a money row's number is where the name goes
+local function placeGlow(r)
+  local b = r.frame
+  b.glow:ClearAllPoints()
+  if r.kind == "money" then
+    local w = ns.Call(b.name.GetStringWidth, b.name)
+    b.glow:SetPoint("CENTER", b.name, b.left and "RIGHT" or "LEFT", (type(w) == "number" and w or 60) / 2 * (b.left and -1 or 1), 0)
+  else
+    b.glow:SetPoint("CENTER", b.count, "CENTER", 0, 0)
+  end
+end
+
 -- sample: a test row, which never goes into recent loot
 local function bump(r, n, sample)
   if not sample then ns.History.Bump(r, n) end
@@ -532,6 +610,7 @@ local function bump(r, n, sample)
   r.holdUntil = now + db().hold
   r.pulseAt = now
   paint(r)
+  placeGlow(r)
   dazzle(r, true)
   F.Wake()
   return r
@@ -619,6 +698,7 @@ local function removeRow(i)
   local b = r.frame
   if b then
     quiet(b)
+    if r.pulseAt then settle(b) end     -- gone in the middle of a pop
     b.lit = nil
     b:Hide()
     b.data = nil
@@ -710,16 +790,10 @@ function F.Update(elapsed)
       r.pup, r.pleft, r.px, r.py = up, left, x, r.slotY
     end
     if r.pa ~= a then b:SetAlpha(a); r.pa = a end
-    -- the count pulses when it goes up
-    local p = r.pulseAt and (now - r.pulseAt) / PULSE_TIME or 1
-    if p < 1 then
-      setFontSize(b.count, 14 * (1 + 0.35 * math.sin(math.pi * p)), "")
-      b.glow:SetAlpha(0.8 * (1 - p))
-      busy = true
-    elseif r.pulseAt then
-      setFontSize(b.count, 14, "")
-      b.glow:SetAlpha(0)
-      r.pulseAt = nil
+    -- the count went up
+    if r.pulseAt then
+      if now - r.pulseAt < PULSE_TIME then pop(r, now - r.pulseAt); busy = true
+      else settle(b); r.pulseAt = nil end
     end
   end
   if busy then F.Wake(); return end
@@ -856,4 +930,7 @@ function F.Test()
   F.AddItem(2244, 1, nil, nil, nil, true)     -- Krol Blade: epic, two glints and the star
   F.AddItem(19019, 1, nil, nil, nil, true)    -- Thunderfury: legendary, the clash
   F.AddItem(2589, 2, nil, nil, nil, true)     -- the cloth again: its count bumps
+  if canTime() then                           -- and three more, like crafting a batch
+    for i = 1, 3 do C_Timer.After(1.2 * i, function() F.AddItem(2589, 1, nil, nil, nil, true) end) end
+  end
 end

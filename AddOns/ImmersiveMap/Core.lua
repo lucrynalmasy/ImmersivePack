@@ -21,7 +21,7 @@ M.FAR_RADII = { 200, 300, 400, 533, 800, 1066, 1600, 2133, 3200, 4266, 6400 }
 -- far steps of M.FAR_RADII, below it the game's closer ones (ADR 0254).
 local DEFAULTS = { size = M.WIDE_SIZE, shape = "wide", autoZoom = 30, homeZoom = 0, coords = true, heading = false, zone = true,
     clock = true, strip = true, border = "gilded", compass = false, faceLine = true, curiosPins = true, targetsOnly = false, locked = false, cursorCoords = true, groupDots = true, places = true, quests = true, questNames = false, corpse = true, vignettes = true, groupPings = true, edgeArrows = true, smoothZoom = true, iconSize = 100, partySize = 100,
-    hoverGrow = false, hoverGrowBy = 40, alphaNormal = 100,
+    hoverGrow = false, hoverGrowBy = 40, hoverGrowArea = 50, alphaNormal = 100,
     terrainAlpha = 100,              -- the terrain alone, see-through for a HUD look (asked on CurseForge)
     alphaMoving = 100, alphaCombat = 100, alphaResting = 100,
     -- The strip (ADR 0203): under or above the map, its edge and back, the calendar and the new mail on it.
