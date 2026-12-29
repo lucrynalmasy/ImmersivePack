@@ -1,7 +1,7 @@
 -- ImmersiveLootFeed: a small loot feed at the bottom right of the screen.
 -- Core: sealed-value guards, saved settings, events, slash command.
 local ADDON, ns = ...
-ns.VERSION = "1.2.3"
+ns.VERSION = "1.2.4"
 ns.NAME = "ImmersiveLootFeed"
 
 ---------------------------------------------------------------------------
@@ -54,7 +54,7 @@ ns.DEFAULTS = {
   flip = false,       -- true: mirrored rows, for a feed on the left side of the screen
   look = "bronze",    -- "bronze": worn bronze icon frame, thin gold lines; "clean": neither
   shine = true,       -- a glint runs across rare and better, their icon glows
-  pop = true,         -- getting more of something: its icon pops, a glint crosses it, the number flares
+  pop = true,         -- new loot lands with a small motion; more of the same pops, with a glint and a flare
   legendary = "clash",  -- orange: "clash" (two lights collide) or "glint" (two passes, like epic)
   upgrade = true,     -- green arrow: higher item level than what you're wearing
   history = 100,      -- lines of recent loot kept to scroll back through (0 = off)

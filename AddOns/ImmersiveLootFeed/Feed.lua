@@ -514,10 +514,12 @@ F.Paint, F.RowEnter = paint, onEnter
 -- The row already showing this thing. One that's on its way out comes back
 -- in (GW2 UI's feed does the same), so a batch of crafts or a slow stream of
 -- the same drop stays one row with its count going up.
-local function findRow(key)
+-- Test rows and real loot never share a row, or the count would be wrong and
+-- the real one would be missing from recent loot.
+local function findRow(key, sample)
   local gone
   for _, r in ipairs(F.rows) do
-    if r.key == key then
+    if r.key == key and not r.sample == not sample then
       if not r.leaving then return r end
       gone = gone or r
     end
@@ -543,9 +545,9 @@ end
 -- and cools to gold. Half a second, on the feed's own frames, then all still.
 ---------------------------------------------------------------------------
 local PRESS = { { 0, 1 }, { 0.06, 0.86 }, { 0.16, 1.14 }, { 0.27, 0.97 }, { 0.35, 1 } }   -- seconds, size
-local function press(t)
-  for i = 2, #PRESS do
-    local a, z = PRESS[i - 1], PRESS[i]
+local function along(keys, t)
+  for i = 2, #keys do
+    local a, z = keys[i - 1], keys[i]
     if t < z[1] then
       local k = (t - a[1]) / (z[1] - a[1])
       return a[2] + (z[2] - a[2]) * k * k * (3 - 2 * k)
@@ -583,16 +585,28 @@ local function pop(r, t)
   setFontSize(text, 14 * (1 + 0.5 * hit), "")
   if text == b.count then text:SetTextColor(1, 0.88 + 0.12 * hit, 0.59 + 0.41 * hit) end
   b.glow:SetAlpha((1 - p) * (1 - p))
-  sizeIcon(b, press(t))
+  sizeIcon(b, along(PRESS, t))
   b.flash:SetAlpha(0.35 * math.max(0, 1 - math.abs(t - 0.08) / (t < 0.08 and 0.08 or 0.16)))
   local g = math.max(0, math.min(1, (t - 0.06) / 0.36))        -- away from the screen's edge, toward the name
   local u = 0.75 * (b.left and g or 1 - g)
   b.glint:SetTexCoord(u, u + 0.25, 0, 1)
   b.glint:SetAlpha(1)
 end
+---------------------------------------------------------------------------
+-- Something new: a small landing. The row slides in, goes a hair too far and
+-- settles back, and the icon comes down into its place. Quieter than the pop:
+-- no light, no number, and over in under half a second.
+---------------------------------------------------------------------------
+local SLIDE, LAND_TIME, LEAN = 0.36, 0.46, 1.15      -- LEAN: how far past its spot (about 3 of 60)
+local LAND = { { 0, 1.16 }, { 0.12, 1.16 }, { 0.26, 0.93 }, { 0.37, 1.03 }, { LAND_TIME, 1 } }
+local function slideIn(t)
+  local p = math.min(1, t / SLIDE) - 1
+  return -60 * ((LEAN + 1) * p * p * p + LEAN * p * p)
+end
 -- the light behind the number: a money row's number is where the name goes
 local function placeGlow(r)
   local b = r.frame
+  setFontSize(b.name, 14, "")      -- measured at its own size, not in the middle of the last pop
   b.glow:ClearAllPoints()
   if r.kind == "money" then
     local w = ns.Call(b.name.GetStringWidth, b.name)
@@ -608,7 +622,7 @@ local function bump(r, n, sample)
   local now = ns.Now()
   r.count = r.count + n
   r.holdUntil = now + db().hold
-  r.pulseAt = now
+  r.pulseAt, r.landing = now, nil     -- the pop takes over
   paint(r)
   placeGlow(r)
   dazzle(r, true)
@@ -619,6 +633,8 @@ end
 local function push(r, sample)
   local now = ns.Now()
   r.born = now
+  r.landing = db().pop or nil
+  r.sample = sample or nil
   r.holdUntil = now + db().hold
   r.count = r.count or 1
   r.frame = table.remove(pool) or F.NewRowFrame(F.Live)
@@ -640,7 +656,7 @@ end
 function F.AddItem(id, n, link, q, made, force)
   if not id or (n or 0) <= 0 then return end
   local key = "i:" .. id
-  local r = findRow(key)
+  local r = findRow(key, force)
   if r then
     if made then r.made = true end
     return bump(r, n, force)
@@ -654,7 +670,7 @@ end
 
 function F.AddMoney(copper, sample)
   if (copper or 0) <= 0 or not db().money then return end
-  local r = findRow("money")
+  local r = findRow("money", sample)
   if r then return bump(r, copper, sample) end
   return push({ key = "money", kind = "money", quality = 1, icon = MONEY_ICON, count = copper }, sample)
 end
@@ -698,7 +714,7 @@ local function removeRow(i)
   local b = r.frame
   if b then
     quiet(b)
-    if r.pulseAt then settle(b) end     -- gone in the middle of a pop
+    if r.pulseAt or r.landing then settle(b) end     -- gone in the middle of a pop
     b.lit = nil
     b:Hide()
     b.data = nil
@@ -773,6 +789,11 @@ function F.Update(elapsed)
     local x, a = 0, 1
     local tin = (now - r.born) / IN_TIME
     if tin < 1 then x = 60 * (1 - ease(tin)); a = ease(tin); busy = true end
+    if r.landing then
+      local t = now - r.born
+      if t < LAND_TIME and d.pop then x = slideIn(t); sizeIcon(b, along(LAND, t)); busy = true
+      else sizeIcon(b, 1); r.landing = nil end
+    end
     if r.leaving then
       local t = (now - r.leftAt) / OUT_TIME
       x = 80 * ease(t); a = 1 - ease(t); busy = true

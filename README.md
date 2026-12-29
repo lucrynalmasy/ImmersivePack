@@ -2,7 +2,7 @@
 
 Four addons for WoW Forever that make Azeroth feel more like a place and less like a screen full of bars. Vibecoded by LUCRYN.
 
-**All four: [download ImmersivePack-1.2.9.zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersivePack-1.2.9.zip)** or [pick the ones you want](#whats-in-it). See [what each one does, with pictures](https://claude.ai/artifact/PxAEr7u8YGN3sqPQYACFZP).
+**All four: [download ImmersivePack-1.2.10.zip](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersivePack-1.2.10.zip)** or [pick the ones you want](#whats-in-it). See [what each one does, with pictures](https://claude.ai/artifact/PxAEr7u8YGN3sqPQYACFZP).
 
 ![Talking to an Ironforge Guard in ImmersiveQuest](pictures/hero.jpg)
 
@@ -46,7 +46,7 @@ A wide, gold-framed minimap that goes anywhere on the screen. Shows more land at
 
 Your loot slides in at the bottom right. Scroll back through the last 100 lines. Works in dungeons too.
 
-**[Download ImmersiveLootFeed 1.2.3](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveLootFeed-1.2.3.zip)** · Settings: `/ilf`, move it: `/ilf move`
+**[Download ImmersiveLootFeed 1.2.4](https://github.com/lucrynalmasy/ImmersivePack/raw/main/downloads/ImmersiveLootFeed-1.2.4.zip)** · Settings: `/ilf`, move it: `/ilf move`
 
 ## Something broke?
 Open an issue here with a screenshot. For the map, add what `/imap check` says. For names, `/inames report`. Running another minimap or quest window addon? Turn that one off and try again.

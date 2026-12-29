@@ -3,7 +3,7 @@
 ## Notes: A small loot feed at the bottom right: items, money and currency slide in, stack up and leave one by one. Keeps working inside dungeons. Movable in Edit Mode.
 ## Author: LUCRYN
 ## Group: Immersive
-## Version: 1.2.3
+## Version: 1.2.4
 ## SavedVariables: ImmersiveLootFeedDB
 ## IconTexture: Interface\AddOns\ImmersiveLootFeed\Art\BarIcon
 ## AddonCompartmentFunc: ImmersiveLootFeed_OnAddonCompartmentClick
